@@ -12,6 +12,11 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('↕', 'Curseur à droite des longues listes : glisse-le pour défiler très vite',
+      'Slider on the right of long lists: drag it to scroll really fast'),
+  ('🔎', 'Bouton « Possédées » partout : consoles, sagas, albums, Mes cartes, Bourse et albums des voisins',
+      '"Owned" button everywhere: systems, sagas, albums, My cards, Market and neighbors\' albums'),
+  ('#', 'Aussi depuis la 1.0.62', 'Also since 1.0.62'),
   ('📚', '10 nouvelles sagas : Batman, Assassin\'s Creed, Bomberman, Spider-Man, Metal Gear, Tekken, Grand Theft Auto, Astérix, Tomb Raider et Need for Speed (10 cartes chacune), et le trophée Sagas en or demande maintenant les 29 sagas',
       '10 new sagas: Batman, Assassin\'s Creed, Bomberman, Spider-Man, Metal Gear, Tekken, Grand Theft Auto, Asterix, Tomb Raider and Need for Speed (10 cards each); the Sagas trophy gold now needs all 29 sagas'),
   ('⚡', '100 nouvelles cartes Pokémon : tout Johto, de Germignon à Celebi, dont 36 brillantes. La série passe à 285 cartes, et l\'or du trophée Dresseur aussi',

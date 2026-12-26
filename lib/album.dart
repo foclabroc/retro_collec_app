@@ -41,7 +41,6 @@ class _SystemAlbumPageState extends State<SystemAlbumPage> {
       builder: (context, _) {
         final g = Game.i;
         final all = Catalog.bySys[sys] ?? const <RcCard>[];
-        final list = f.apply(all);
         final summary = filterSummary(f);
         final mine = g.ownedIn(sys);
         final total = all.length;
@@ -51,6 +50,8 @@ class _SystemAlbumPageState extends State<SystemAlbumPage> {
         final next = steps.firstWhere((s) => !g.milestones.contains('$sys:$s'), orElse: () => 0);
         final platOpen = g.platineOpen(sys);
         final showPlat = plat && platOpen;
+        // série Platine : « Possédées » = les Platine déjà tirées
+        final list = [for (final c in f.apply(all)) if (!showPlat || f.show != 1 || g.hasPlatine(c.id)) c];
         final platMine = platOpen ? g.platineIn(sys) : 0;
         return Scaffold(
           appBar: AppBar(
@@ -109,6 +110,8 @@ class _SystemAlbumPageState extends State<SystemAlbumPage> {
                       style: const TextStyle(fontSize: 11, color: Colors.white54),
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  OwnedChip(f.show == 1, () => setState(() => f.show = f.show == 1 ? 0 : 1)),
                 ]),
                 if (summary.isNotEmpty)
                   Padding(

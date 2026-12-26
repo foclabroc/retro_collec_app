@@ -12,6 +12,7 @@ import 'cards.dart';
 import 'defis.dart';
 import 'catalog.dart';
 import 'inbox.dart';
+import 'fast_scroll.dart';
 import 'game.dart';
 import 'bonus.dart';
 import 'games_room.dart';
@@ -88,13 +89,8 @@ class RetroCollecApp extends StatelessWidget {
       navigatorKey: rcNav,
       // Fond animé rétro derrière tous les écrans.
       // Android 15 (bord à bord) : rien ne passe sous la barre des boutons Android.
-      // Web : la souris peut aussi faire défiler en glissant (listes, carrousels)
-      scrollBehavior: const MaterialScrollBehavior().copyWith(dragDevices: {
-        PointerDeviceKind.touch,
-        PointerDeviceKind.mouse,
-        PointerDeviceKind.stylus,
-        PointerDeviceKind.trackpad,
-      }),
+      // défilement à la souris + curseur « ascenseur » à droite des longues listes
+      scrollBehavior: const RcScrollBehavior(),
       builder: (context, child) => _WebFrame(
         child: Stack(children: [
           const Positioned.fill(child: RetroBackground()),

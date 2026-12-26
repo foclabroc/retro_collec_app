@@ -16,6 +16,7 @@ import 'cards.dart';
 import 'catalog.dart';
 import 'layout.dart';
 import 'live_events.dart';
+import 'filters.dart';
 import 'game.dart';
 import 'arcade.dart';
 import 'main.dart';
@@ -1326,23 +1327,37 @@ class _DiffPage extends StatelessWidget {
 }
 
 /// Album d'un autre joueur pour une console (ses cartes en couleur, les autres en silhouette).
-class OtherAlbumPage extends StatelessWidget {
+class OtherAlbumPage extends StatefulWidget {
   final String sys, name, pid;
   final Map<String, List<int>> owned;
   final ValueListenable<Map<String, List<int>>>? live; // collection mise à jour en direct (profil)
   const OtherAlbumPage({super.key, required this.sys, required this.owned, required this.name, required this.pid, this.live});
+  @override
+  State<OtherAlbumPage> createState() => _OtherAlbumPageState();
+}
+
+class _OtherAlbumPageState extends State<OtherAlbumPage> {
+  bool only = false; // seulement les cartes qu'il possède
+  String get sys => widget.sys;
+  String get name => widget.name;
+  String get pid => widget.pid;
 
   @override
   Widget build(BuildContext context) {
-    final l = live;
-    if (l == null) return _page(context, owned);
-    return ValueListenableBuilder<Map<String, List<int>>>(valueListenable: l, builder: (ctx, o, _) => _page(ctx, o.isEmpty ? owned : o));
+    final l = widget.live;
+    if (l == null) return _page(context, widget.owned);
+    return ValueListenableBuilder<Map<String, List<int>>>(valueListenable: l, builder: (ctx, o, _) => _page(ctx, o.isEmpty ? widget.owned : o));
   }
 
   Widget _page(BuildContext context, Map<String, List<int>> owned) {
-    final list = Catalog.bySys[sys] ?? const <RcCard>[];
+    final list = [for (final c in Catalog.bySys[sys] ?? const <RcCard>[]) if (!only || (owned[c.id] != null && qBase(owned[c.id]!) > 0)) c];
     return Scaffold(
-      appBar: AppBar(title: Text('$name — ${Catalog.system(sys)?.name ?? sys}')),
+      appBar: AppBar(
+        title: Text('$name — ${Catalog.system(sys)?.name ?? sys}'),
+        actions: [
+          Padding(padding: const EdgeInsets.only(right: 10), child: Center(child: OwnedChip(only, () => setState(() => only = !only)))),
+        ],
+      ),
       body: GridView.builder(
         padding: const EdgeInsets.all(12),
         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, childAspectRatio: 5 / 7, crossAxisSpacing: 8, mainAxisSpacing: 8),

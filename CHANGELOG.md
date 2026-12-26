@@ -1,5 +1,13 @@
 # Pixel Trade — Changelog
 
+## v1.0.63
+
+_Version 1.0.63+64. Pas de SQL ni de cadeau de version._
+
+- ↕ Curseur « ascenseur » à droite de toutes les longues listes verticales (`fast_scroll.dart`, posé par `RcScrollBehavior`)
+- 🔎 Bouton « Possédées » (`OwnedChip`) sur Consoles, Sagas, albums de console et de saga, Mes cartes, Bourse, album d'un voisin
+- Compteurs de la Collection : toujours sur la série entière, même filtrée
+
 ## v1.0.62
 
 _Version 1.0.62+63. Pas de cadeau de version. SQL avant l'appli : `sql/2026-12-26_sagas_10.sql`, `sql/2026-12-26_pokemon_johto.sql`._

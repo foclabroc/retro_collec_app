@@ -6,6 +6,7 @@ import 'bourse.dart';
 import 'cards.dart';
 import 'catalog.dart';
 import 'layout.dart';
+import 'fast_scroll.dart';
 import 'game.dart';
 import 'main.dart';
 import 'notifs.dart';
@@ -252,7 +253,7 @@ class MarketGroupsState extends State<MarketGroups> {
   final search = TextEditingController();
   String query = '';
   String sys = '';
-  bool missing = false;
+  bool missing = false, owned = false; // seulement les cartes que je n'ai pas / que j'ai déjà
   final rarities = <int>{};
   int? finish; // null : toutes
   int sort = 0; // 0 récents, 1 moins chers, 2 plus rares, 3 bonnes affaires
@@ -417,7 +418,7 @@ class MarketGroupsState extends State<MarketGroups> {
     );
   }
 
-  bool get _filtered => query.isNotEmpty || sys.isNotEmpty || missing || rarities.isNotEmpty || finish != null || sort != 0;
+  bool get _filtered => query.isNotEmpty || sys.isNotEmpty || missing || owned || rarities.isNotEmpty || finish != null || sort != 0;
 
   static int _price(Map r) => (r['min_price'] as num).toInt();
   static int? _avg(Map r) => (r['avg'] as num?)?.toInt();
@@ -440,6 +441,7 @@ class MarketGroupsState extends State<MarketGroups> {
       if (c == null) return false;
       if (sys.isNotEmpty && c.sys != sys) return false;
       if (missing && Game.i.hasF(c.id, (r['finish'] as num).toInt())) return false;
+      if (owned && !Game.i.hasF(c.id, (r['finish'] as num).toInt())) return false;
       if (rarities.isNotEmpty && !rarities.contains(c.rarity)) return false;
       if (finish != null && (r['finish'] as num).toInt() != finish) return false;
       if (q.isNotEmpty && !c.title.toLowerCase().contains(q)) return false;
@@ -553,7 +555,7 @@ class MarketGroupsState extends State<MarketGroups> {
                 TextButton(
                   onPressed: () => upd(() {
                     sys = '';
-                    missing = false;
+                    missing = owned = false;
                     rarities.clear();
                     finish = null;
                     sort = 0;
@@ -626,7 +628,14 @@ class MarketGroupsState extends State<MarketGroups> {
         height: 44,
         child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.fromLTRB(12, 6, 12, 2), children: [
           _pill(t('☑ Plusieurs', '☑ Several'), picking, () => picking ? _stopPicking() : setState(() => picking = true)),
-          _pill(t('🎯 Manquantes', '🎯 Missing'), missing, () => setState(() => missing = !missing)),
+          _pill(t('🎯 Manquantes', '🎯 Missing'), missing, () => setState(() {
+            missing = !missing;
+            owned = false;
+          })),
+          _pill(t('✓ Possédées', '✓ Owned'), owned, () => setState(() {
+            owned = !owned;
+            missing = false;
+          })),
           _pill('🎮 ${sysName ?? t('Console', 'System')} ▾', sys.isNotEmpty, _filters),
           _pill('💎 ${rarities.isEmpty ? t('Rareté', 'Rarity') : rarities.map(rarityName).join(', ')} ▾', rarities.isNotEmpty, _filters),
           _pill('✦ ${finish == null ? t('Finition', 'Finish') : finishName(finish!)} ▾', finish != null, _filters),
@@ -753,7 +762,10 @@ class MarketGroupsState extends State<MarketGroups> {
       final fresh = all.where(_isNew).toList();
       sections.addAll([
         _row(t('🎯 Il te manque', '🎯 You\'re missing'), '${miss.length}', miss.take(12).toList(),
-            tag: (_) => t('Manque', 'Missing'), all: miss.length > 12 ? () => setState(() => missing = true) : null),
+            tag: (_) => t('Manque', 'Missing'), all: miss.length > 12 ? () => setState(() {
+                      missing = true;
+                      owned = false;
+                    }) : null),
         _row(t('💰 Bonnes affaires', '💰 Good deals'), t('moins chères que d\'habitude', 'cheaper than usual'), deals.take(12).toList(),
             tag: (r) => '-${_discount(r)}%', tagColor: const Color(0xFFFF5A5F), all: deals.length > 12 ? () => setState(() => sort = 3) : null),
         _row(t('🔥 Nouveautés', '🔥 New'), t('mises en vente aujourd\'hui', 'listed today'), fresh.take(12).toList()),
@@ -769,7 +781,7 @@ class MarketGroupsState extends State<MarketGroups> {
     }
     return RefreshIndicator(
       onRefresh: load,
-      child: CustomScrollView(slivers: [
+      child: FastScrollInset(top: 40, child: CustomScrollView(slivers: [
         SliverToBoxAdapter(child: Column(children: sections)),
         SliverToBoxAdapter(
           child: Padding(
@@ -805,7 +817,7 @@ class MarketGroupsState extends State<MarketGroups> {
               ),
             ),
           ),
-      ]),
+      ])),
     );
   }
 }

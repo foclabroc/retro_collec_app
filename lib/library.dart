@@ -8,6 +8,7 @@ import 'cards.dart';
 import 'catalog.dart';
 import 'filters.dart';
 import 'layout.dart';
+import 'fast_scroll.dart';
 import 'game.dart';
 import 'main.dart';
 import 'packs.dart' show FragmentChip;
@@ -73,7 +74,7 @@ List<String> get _sysSortLabels => [
 
 class _LibraryScreenState extends State<LibraryScreen> {
   int sysSort = 0;
-  bool faOwned = false, pkOwned = false; // filtre « Possédées » des onglets Full art / Pokémon / Dessins animés
+  bool faOwned = false, pkOwned = false, sysOwned = false; // filtre « Possédées » des onglets Full art / séries / Consoles et Sagas (au moins une carte)
   int mode = 0; // onglet : 0 Consoles, 1 Sagas, 2 Full art, 3 Pokémon, 4 Dessins animés (mémorisé)
   bool get sagas => mode == 1;
   bool dashOpen = false; // tableau de bord déplié (mémorisé, replié par défaut)
@@ -193,22 +194,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AllCardsPage()));
   }
 
-  Widget _ownedChip(bool on, VoidCallback tap) => FilterChip(
-        label: Text(t('Possédées', 'Owned'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-        selected: on,
-        showCheckmark: true,
-        visualDensity: VisualDensity.compact,
-        onSelected: (_) => tap(),
-      );
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Game.i,
       builder: (context, _) {
         final g = Game.i;
-        final systems = _sortedSystems(g);
-        final sagaList = [for (final s in kSagas) if (Catalog.bySys[s.sys] != null) s];
+        final systems = [for (final s in _sortedSystems(g)) if (!sysOwned || g.ownedIn(s.id) > 0) s];
+        final sagaList = [for (final s in kSagas) if (Catalog.bySys[s.sys] != null && (!sysOwned || g.ownedIn(s.sys) > 0)) s];
         final faAll = mode == 2 ? fullArtCards() : const <RcCard>[];
         // onglets des séries à part : 3 Pokémon, 4 Dessins animés, 5 Dragon Ball (même grille)
         final serSys = switch (mode) { 3 => 'pk', 4 => 'da', 5 => 'db', _ => null };
@@ -230,7 +223,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             ),
           ]),
           Expanded(
-            child: CustomScrollView(slivers: [
+            child: FastScrollInset(top: 200, child: CustomScrollView(slivers: [
               SliverToBoxAdapter(child: _dashboard(g)),
               // tout le haut (onglets, infos, filtres) flotte : il part en descendant et revient dès qu'on remonte un peu
               SliverFloatingHeader(
@@ -250,16 +243,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   padding: const EdgeInsets.fromLTRB(8, 0, 4, 6),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Row(children: [
+                    if (mode != 0)
                     Expanded(
                       child: Text(
                           switch (mode) {
                             1 => t('Cartes holo : ${livePct('saga')} de chance par carte de paquet', 'Holo cards: ${livePct('saga')} chance per pack card'),
-                            2 => t('$faMine / ${faList.length} · ${livePct('fullart')} par épique ou légendaire', '$faMine / ${faList.length} · ${livePct('fullart')} per epic or legendary'),
-                            3 => t('$pkMine / ${pkList.length} · très très rare · ${pkList.where((c) => c.rarity >= 4).length} brillantes', '$pkMine / ${pkList.length} · very very rare · ${pkList.where((c) => c.rarity >= 4).length} shiny'),
-                            4 => t('$pkMine / ${pkList.length} · très très rare, les cultes sont brillantes', '$pkMine / ${pkList.length} · very very rare, cult classics are shiny'),
-                            5 => t('$pkMine / ${pkList.length} · booster Dragon Ball, les holos sont brillantes', '$pkMine / ${pkList.length} · Dragon Ball booster, holos are shiny'),
+                            2 => t('$faMine / ${faAll.length} · ${livePct('fullart')} par épique ou légendaire', '$faMine / ${faAll.length} · ${livePct('fullart')} per epic or legendary'),
+                            3 => t('$pkMine / ${pkAll.length} · très très rare · ${pkAll.where((c) => c.rarity >= 4).length} brillantes', '$pkMine / ${pkAll.length} · very very rare · ${pkAll.where((c) => c.rarity >= 4).length} shiny'),
+                            4 => t('$pkMine / ${pkAll.length} · très très rare, les cultes sont brillantes', '$pkMine / ${pkAll.length} · very very rare, cult classics are shiny'),
+                            5 => t('$pkMine / ${pkAll.length} · booster Dragon Ball, les holos sont brillantes', '$pkMine / ${pkAll.length} · Dragon Ball booster, holos are shiny'),
                             6 => t('$wcMine / ${wcAll.length} · Coupe du monde 2026, ${kWcCountries.length} pays', '$wcMine / ${wcAll.length} · World Cup 2026, ${kWcCountries.length} countries'),
-                            _ => t('Mes consoles', 'My systems'),
+                            _ => '',
                           },
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -267,22 +261,27 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     ),
                     // menu déroulant : ordre des consoles
                     if (mode == 0)
-                    DropdownButtonHideUnderline(
+                    Expanded(child: DropdownButtonHideUnderline(
                       child: DropdownButton<int>(
                         value: sysSort,
                         isDense: true,
+                        isExpanded: true,
                         borderRadius: BorderRadius.circular(12),
                         dropdownColor: kBg,
                         icon: const Icon(Icons.sort, size: 18, color: Colors.white70),
                         style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: Colors.white70),
                         items: [
-                          for (var i = 0; i < _sysSortLabels.length; i++) DropdownMenuItem(value: i, child: Text(_sysSortLabels[i])),
+                          for (var i = 0; i < _sysSortLabels.length; i++) DropdownMenuItem(value: i, child: Text('${t('Tri', 'Sort')} : ${_sysSortLabels[i]}', maxLines: 1, overflow: TextOverflow.ellipsis)),
                         ],
                         onChanged: (v) {
                           if (v != null) _setSysSort(v);
                         },
                       ),
-                    ),
+                    )),
+                    if (mode <= 1) ...[
+                      const SizedBox(width: 6),
+                      OwnedChip(sysOwned, () => setState(() => sysOwned = !sysOwned)),
+                    ],
                   ]),
                   ]),
                 ),
@@ -297,13 +296,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           child: Text(t('fragments · touche une carte pour la fabriquer', 'fragments · tap a card to craft it'),
                               style: const TextStyle(color: Colors.white60, fontSize: 11.5)),
                         ),
-                        _ownedChip(faOwned, () => setState(() => faOwned = !faOwned)),
+                        OwnedChip(faOwned, () => setState(() => faOwned = !faOwned)),
                       ]),
                     ),
                   ),
                     if (serSys != null || mode == 6) Padding(
                     padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-                    child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [_ownedChip(pkOwned, () => setState(() => pkOwned = !pkOwned))]),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.end, children: [OwnedChip(pkOwned, () => setState(() => pkOwned = !pkOwned))]),
                   ),
                   ]),
                 ),
@@ -372,7 +371,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ),
                 ),
               ),
-            ]),
+            ])),
           ),
         ]);
       },
@@ -1204,13 +1203,7 @@ class _WcCountryPageState extends State<WcCountryPage> {
                     child: Text(t('Joueurs de base, puis cartes spéciales · les légendaires sont brillantes', 'Base players, then special cards · legendaries are shiny'),
                         style: const TextStyle(color: Colors.white60, fontSize: 12)),
                   ),
-                  FilterChip(
-                    label: Text(t('Possédées', 'Owned'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
-                    selected: owned,
-                    showCheckmark: true,
-                    visualDensity: VisualDensity.compact,
-                    onSelected: (_) => setState(() => owned = !owned),
-                  ),
+                  OwnedChip(owned, () => setState(() => owned = !owned)),
                 ]),
               ),
             ),

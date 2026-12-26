@@ -106,6 +106,21 @@ List<String> get _sortLabels => [
       t('Exemplaires', 'Copies'),
     ];
 
+/// Bouton « Possédées », le même sur toutes les listes de cartes
+class OwnedChip extends StatelessWidget {
+  final bool on;
+  final VoidCallback onTap;
+  const OwnedChip(this.on, this.onTap, {super.key});
+  @override
+  Widget build(BuildContext context) => FilterChip(
+        label: Text(t('Possédées', 'Owned'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
+        selected: on,
+        showCheckmark: true,
+        visualDensity: VisualDensity.compact,
+        onSelected: (_) => onTap(),
+      );
+}
+
 /// Petit résumé du filtre actif (ex. « Possédées · Rare · tri Année ↑ »)
 String filterSummary(CardFilter f) {
   final parts = <String>[
@@ -349,6 +364,8 @@ class _AllCardsPageState extends State<AllCardsPage> {
                       maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white54, fontSize: 12)),
                 ),
                 Text(t('${list.length} carte(s)', '${list.length} card(s)'), style: const TextStyle(color: kGold, fontSize: 12, fontWeight: FontWeight.w700)),
+                const SizedBox(width: 8),
+                OwnedChip(f.show == 1, () => setState(() => f.show = f.show == 1 ? 0 : 1)),
               ]),
             ),
             Expanded(child: CardGrid(list)),
