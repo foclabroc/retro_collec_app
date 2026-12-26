@@ -30,7 +30,7 @@ import 'web_img_stub.dart' if (dart.library.js_interop) 'web_img_web.dart';
 
 const kAssetsBase = 'https://foclabroc.github.io/retro_collec_assets/';
 
-/// Série « Pokémon » : images hébergées sur le serveur de l'utilisateur (001.jpg … 185.jpg, voir selfhost/pk_prepare.ps1)
+/// Série « Pokémon » : images hébergées sur le serveur de l'utilisateur (001.jpg … 285.jpg, voir selfhost/pk_prepare.ps1)
 const kPkBase = 'https://foclabroc.duckdns.org/pk/';
 
 /// Série « Dessins animés » : images hébergées sur le serveur de l'utilisateur (2/01.jpg … 2/80.jpg)
@@ -477,7 +477,7 @@ class Catalog {
           dev: kPkList[i][2],
           pub: '',
           genre: '',
-          rarity: i + 1 >= 152 ? 4 : 3,
+          rarity: (kPkList[i].length > 3 ? kPkList[i][3] == 'B' : i + 1 >= 152) ? 4 : 3, // 4 = brillante
           img: '${(i + 1).toString().padLeft(3, '0')}.jpg',
           shot: null,
           desc: '',

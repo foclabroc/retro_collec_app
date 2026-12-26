@@ -63,7 +63,7 @@ String rarityName(int r) => [
 
 // Finitions : 0 normale, 1 brillante, 2 dorée, 3 full art (épiques et légendaires)
 const kFinishes = 5; // normale, brillante, dorée, full art, Platine
-/// Cartes Pokémon : « Basic » (1 à 151) et « Brillante » (dès la 152), jamais dorée
+/// Cartes Pokémon : « Basic » (rareté 3) et « Brillante » (rareté 4), jamais dorée
 String finishNameFor(RcCard c, int f) => c.sys == 'pk' && f == 0 ? 'Basic' : finishName(f);
 
 String finishName(int f) => [t('Normale', 'Normal'), t('Brillante', 'Holo'), t('Dorée', 'Gold'), t('Full art', 'Full art'), t('Platine', 'Platinum')][f.clamp(0, 4)];

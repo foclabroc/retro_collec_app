@@ -158,8 +158,8 @@ class CardView extends StatelessWidget {
     }
     // séries Pokémon / Dessins animés : l'image occupe toute la carte, sans cadre ni ornement
     if (isSeriesSys(card.sys)) {
-      // brillante : Pokémon dès la carte 152, Dessins animés en rareté 4, Dragon Ball en holo (rareté 4)
-      final shiny = finish > 0 && (card.sys == 'pk' ? (int.tryParse(card.id.substring(3)) ?? 0) >= 152 : card.rarity >= 4);
+      // brillante : Pokémon et Dessins animés en rareté 4, Dragon Ball en holo (rareté 4)
+      final shiny = finish > 0 && card.rarity >= 4;
       final rr = BorderRadius.circular(w * 0.05);
       final face = ClipRRect(
         borderRadius: rr,
@@ -173,7 +173,7 @@ class CardView extends StatelessWidget {
                     errorBuilder: (_, __, ___) => Container(
                         color: const Color(0xFF11131D),
                         child: Icon(Icons.image_not_supported, color: Colors.white24, size: w * 0.2))),
-                // Pokémon : seulement « brillante » (pas de dorée) et seulement dès la carte 152 : reflet holographique + étoiles
+                // Pokémon : seulement « brillante » (pas de dorée) et seulement en rareté 4 : reflet holographique + étoiles
                 if (shiny)
                   Positioned.fill(child: IgnorePointer(child: HoloSheen(gold: false, manualTilt: manualTilt))),
                 if (shiny)

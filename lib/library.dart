@@ -255,7 +255,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                           switch (mode) {
                             1 => t('Cartes holo : ${livePct('saga')} de chance par carte de paquet', 'Holo cards: ${livePct('saga')} chance per pack card'),
                             2 => t('$faMine / ${faList.length} · ${livePct('fullart')} par épique ou légendaire', '$faMine / ${faList.length} · ${livePct('fullart')} per epic or legendary'),
-                            3 => t('$pkMine / ${pkList.length} · très très rare, dès la 152 : brillantes', '$pkMine / ${pkList.length} · very very rare, from #152: shiny'),
+                            3 => t('$pkMine / ${pkList.length} · très très rare · ${pkList.where((c) => c.rarity >= 4).length} brillantes', '$pkMine / ${pkList.length} · very very rare · ${pkList.where((c) => c.rarity >= 4).length} shiny'),
                             4 => t('$pkMine / ${pkList.length} · très très rare, les cultes sont brillantes', '$pkMine / ${pkList.length} · very very rare, cult classics are shiny'),
                             5 => t('$pkMine / ${pkList.length} · booster Dragon Ball, les holos sont brillantes', '$pkMine / ${pkList.length} · Dragon Ball booster, holos are shiny'),
                             6 => t('$wcMine / ${wcAll.length} · Coupe du monde 2026, ${kWcCountries.length} pays', '$wcMine / ${wcAll.length} · World Cup 2026, ${kWcCountries.length} countries'),

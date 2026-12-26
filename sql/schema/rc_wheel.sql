@@ -51,7 +51,7 @@ begin
     -- carte Pokémon au hasard : elle attend dans « Cartes à ranger » (brillante dès la 152)
     select id into c from public.rc_cards where saga = 'pk' order by random() limit 1;
     if c is not null then
-      f := case when substr(c, 4)::int >= 152 then 1 else 0 end;
+      f := case when (select rarity from public.rc_cards where id = c) >= 4 then 1 else 0 end;
       insert into public.rc_card_stock (device, card, finish, giver_name) values (p_device, c, f, 'Roue de la fortune');
       pk := jsonb_build_object('c', c, 'f', f, 'r', 3, 'stock', true);
     end if;
