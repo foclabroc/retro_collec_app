@@ -1,5 +1,12 @@
 # Pixel Trade — Changelog
 
+## v1.0.61
+
+_Version 1.0.61+62. Pas de cadeau de version. SQL : `sql/2026-12-26_consoles_ps3_xbox360_cpc_msdos.sql`, après `retro_collec_assets` et avant l'appli._
+
+- 🎮 4 consoles, 500 cartes : PlayStation 3 `ps3` (150), Xbox 360 `xbox360` (150), Amstrad CPC `amstradcpc` (100), MS-DOS `msdos` (100) ; descriptions FR et EN ; 34 consoles, 3863 cartes
+- 🏆 Trophée Console complète : or à 34 consoles
+
 ## v1.0.60
 
 _Version 1.0.60+61. Pas de cadeau de version. SQL : `sql/2026-12-26_console_pc_windows.sql`, après `retro_collec_assets` et avant l'appli._

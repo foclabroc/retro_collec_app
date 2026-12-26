@@ -12,10 +12,13 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('🎮', '4 nouvelles consoles, 500 cartes : PlayStation 3 (150), Xbox 360 (150) et deux ordinosaures, Amstrad CPC (100) et MS-DOS (100), avec 40 full art possibles et leur série Platine',
+      '4 new systems, 500 cards: PlayStation 3 (150), Xbox 360 (150) and two computer dinosaurs, Amstrad CPC (100) and MS-DOS (100), with 40 possible full arts and their Platinum sets'),
+  ('🏆', 'Trophée « Console complète » : l\'or demande maintenant les 34 consoles',
+      '"Full system" trophy: gold now needs all 34 systems'),
+  ('#', 'Aussi depuis la 1.0.60', 'Also since 1.0.60'),
   ('🖥', 'Nouvelle console : PC Windows, 200 cartes de grands jeux PC (GTA V, The Witcher 3, Elden Ring, Cyberpunk 2077, Half-Life 2…), avec 16 full art possibles et sa série Platine',
       'New system: PC Windows, 200 cards of big PC games (GTA V, The Witcher 3, Elden Ring, Cyberpunk 2077, Half-Life 2…), with 16 possible full arts and its Platinum set'),
-  ('🏆', 'Trophée « Console complète » : l\'or demande maintenant les 30 consoles',
-      '"Full system" trophy: gold now needs all 30 systems'),
   ('#', 'Aussi depuis la 1.0.59', 'Also since 1.0.59'),
   ('🖼', 'Android : les cartes Coupe du monde, Dragon Ball, Pokémon et Dessins animés ne restent plus noires à l\'ouverture d\'un booster',
       'Android: World Cup, Dragon Ball, Pokémon and Cartoon cards no longer stay black when opening a booster'),

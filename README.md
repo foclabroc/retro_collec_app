@@ -35,13 +35,13 @@
 
 ## 🎮 Le jeu
 
-**3363 cartes** de jaquettes de jeux, réparties en **30 séries** (de 50 à 200 cartes par console, 863 ajoutées le 15/11 depuis la réserve), plus **12 sagas** en cartes holo (Mario, Sonic, Zelda, Pokémon, Resident Evil, Castlevania, Kirby, Street Fighter, Crash Bandicoot, Donkey Kong, Mortal Kombat, Final Fantasy) :
+**3863 cartes** de jaquettes de jeux, réparties en **34 séries** (de 50 à 200 cartes par console, 863 ajoutées le 15/11 depuis la réserve), plus **12 sagas** en cartes holo (Mario, Sonic, Zelda, Pokémon, Resident Evil, Castlevania, Kirby, Street Fighter, Crash Bandicoot, Donkey Kong, Mortal Kombat, Final Fantasy) :
 
 | Sega | Nintendo | Autres |
 |---|---|---|
-| SG-1000 · Master System | NES · Super Nintendo · Nintendo 64 · GameCube | PlayStation · PS2 · PSP · Xbox |
+| SG-1000 · Master System | NES · Super Nintendo · Nintendo 64 · GameCube | PlayStation · PS2 · PS3 · PSP · Xbox · Xbox 360 |
 | Mega Drive · Game Gear · Saturn · Dreamcast | Game Boy · Game Boy Color · Game Boy Advance · 3DS | Neo Geo · Atari 2600 · Atari 7800 · Lynx |
-| | Wii · Wii U · Switch | ColecoVision · Amiga 1200 · Amiga CD32 · Supervision · PC Windows |
+| | Wii · Wii U · Switch | ColecoVision · Amiga 1200 · Amiga CD32 · Supervision · PC Windows · Amstrad CPC · MS-DOS |
 
 Chaque carte a une **rareté** (commune, peu commune, rare, épique, légendaire) et une **finition** (normale, brillante, dorée). Sa fiche donne la capture d'écran, l'année, le développeur, l'éditeur, le genre et la description du jeu.
 
