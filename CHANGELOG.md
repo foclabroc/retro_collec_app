@@ -1,5 +1,12 @@
 # Pixel Trade — Changelog
 
+## v1.0.60
+
+_Version 1.0.60+61. Pas de cadeau de version. SQL : `sql/2026-12-26_console_pc_windows.sql`, après `retro_collec_assets` et avant l'appli._
+
+- 🖥 Console PC Windows (`windows`) : 200 cartes (112 / 48 / 24 / 12 / 4), jaquettes et captures de Steam, descriptions FR et EN ; 30 consoles, 3363 cartes
+- 🏆 Trophée Console complète : or à 30 consoles
+
 ## v1.0.59
 
 _Version 1.0.59+60. Pas de SQL ni de cadeau._

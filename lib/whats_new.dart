@@ -12,6 +12,11 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('🖥', 'Nouvelle console : PC Windows, 200 cartes de grands jeux PC (GTA V, The Witcher 3, Elden Ring, Cyberpunk 2077, Half-Life 2…), avec 16 full art possibles et sa série Platine',
+      'New system: PC Windows, 200 cards of big PC games (GTA V, The Witcher 3, Elden Ring, Cyberpunk 2077, Half-Life 2…), with 16 possible full arts and its Platinum set'),
+  ('🏆', 'Trophée « Console complète » : l\'or demande maintenant les 30 consoles',
+      '"Full system" trophy: gold now needs all 30 systems'),
+  ('#', 'Aussi depuis la 1.0.59', 'Also since 1.0.59'),
   ('🖼', 'Android : les cartes Coupe du monde, Dragon Ball, Pokémon et Dessins animés ne restent plus noires à l\'ouverture d\'un booster',
       'Android: World Cup, Dragon Ball, Pokémon and Cartoon cards no longer stay black when opening a booster'),
   ('#', 'Aussi depuis la 1.0.58', 'Also since 1.0.58'),
