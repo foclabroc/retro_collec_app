@@ -4,7 +4,7 @@
 
 _Version 1.0.63+64. Pas de cadeau de version. Avant l'appli : images dans `D:\pixeltrade\pk\op`, puis `sql/2026-12-26_serie_one_piece.sql`._
 
-- ☠ Série « One Piece » : 150 cartes « Avis de recherche » (`op_001` à `op_150`), onglet, booster `onepiece` (400 pièces, 8 cartes), trophée « Roi des pirates » (20 / 75 / 150), récompenses et outil admin
+- ☠ Série « One Piece » : 150 cartes « Avis de recherche » (`op_001` à `op_150`), onglet, booster `onepiece` (400 pièces, 8 cartes), trophée « Roi des pirates » (20 / 75 / 150), récompenses et outil admin ; + 1 booster One Piece dans le cadeau du dimanche
 - ↕ Curseur « ascenseur » à droite de toutes les longues listes verticales (`fast_scroll.dart`, posé par `RcScrollBehavior`)
 - 🔎 Bouton « Possédées » (`OwnedChip`) sur Consoles, Sagas, albums de console et de saga, Mes cartes, Bourse, album d'un voisin
 - Compteurs de la Collection : toujours sur la série entière, même filtrée

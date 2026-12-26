@@ -228,7 +228,7 @@ class _PacksScreenState extends State<PacksScreen> {
     try {
       await RcServer.sundayClaim();
       await Notifs.i.refresh();
-      if (mounted) toast(t('🎁 4 boosters ajoutés à tes cadeaux : Pokémon, Dessins animés, Dragon Ball, Coupe du monde', '🎁 4 boosters added to your gifts: Pokémon, Cartoons, Dragon Ball, World Cup'));
+      if (mounted) toast(t('🎁 5 boosters ajoutés à tes cadeaux : Pokémon, Dessins animés, Dragon Ball, Coupe du monde, One Piece', '🎁 5 boosters added to your gifts: Pokémon, Cartoons, Dragon Ball, World Cup, One Piece'));
     } catch (e) {
       if (mounted) toast(errText(e));
       await Notifs.i.refresh();
@@ -2572,7 +2572,7 @@ class _ShopTile extends StatelessWidget {
 }
 
 /// Lot de 5 paquets : tuile pleine largeur, gratuit le samedi
-/// Cadeau du dimanche : un booster Pokémon, un Dessins animés, un Dragon Ball et un Coupe du monde offerts chaque dimanche
+/// Cadeau du dimanche : un booster Pokémon, un Dessins animés, un Dragon Ball, un Coupe du monde et un One Piece offerts chaque dimanche
 class _SundayTile extends StatelessWidget {
   final bool ready, enabled;
   final VoidCallback onTap;
@@ -2615,7 +2615,7 @@ class _SundayTile extends StatelessWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(t('Cadeau du dimanche', 'Sunday gift'), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15)),
                   const SizedBox(height: 3),
-                  Text(t('1 booster Pokémon, 1 Dessins animés, 1 Dragon Ball et 1 Coupe du monde', '1 Pokémon, 1 Cartoons, 1 Dragon Ball and 1 World Cup booster'),
+                  Text(t('1 booster Pokémon, 1 Dessins animés, 1 Dragon Ball, 1 Coupe du monde et 1 One Piece', '1 Pokémon, 1 Cartoons, 1 Dragon Ball, 1 World Cup and 1 One Piece booster'),
                       style: const TextStyle(color: Color(0xFFF3D6C4), fontSize: 12)),
                   const SizedBox(height: 8),
                   ready

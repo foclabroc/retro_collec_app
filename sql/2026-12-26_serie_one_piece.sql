@@ -209,6 +209,7 @@ do $do$ declare x record; s text; begin
       ('rc__tn', $a$                     when 'dbholo' then$a$, $b$                     when 'onepiece' then (select count(distinct o.card)::int from public.rc_owned o join public.rc_cards cc on cc.id = o.card
                                             where o.device = p_dev and o.qty > 0 and cc.saga = 'op')
                      when 'dbholo' then$b$),
+      ('rc_sunday_claim', $a$"dragonball": 1, "football": 1}}$a$, $b$"dragonball": 1, "football": 1, "onepiece": 1}}$b$),
       ('rc_tops', $a$'dragonball', 'football', 'premium'$a$, $b$'dragonball', 'football', 'onepiece', 'premium'$b$),
       ('rc__adm_player', $a$card like 'wc\_%'),$a$, $b$card like 'wc\_%'),
     'op', (select count(distinct card) from rc_owned where device = v.device and card like 'op\_%'),$b$)) as v(fn, a, b) loop
