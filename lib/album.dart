@@ -463,6 +463,12 @@ class _CardDetailPageState extends State<CardDetailPage> {
                 _info(t('Pays', 'Country'), wcCountryName(c.dev)),
                 _info(t('Catégorie', 'Category'), c.pub == 'base' ? t('Joueur', 'Player') : c.pub),
                 _info(t('Rareté', 'Rarity'), switch (c.rarity) { 4 => t('Légendaire', 'Legendary'), 3 => 'Rare', _ => t('Commune', 'Common') }),
+              ] else if (c.sys == 'op' && (owned || myTotal > 0)) ...[
+                // One Piece : groupe, prime, rareté
+                const SizedBox(height: 14),
+                _info(t('Équipage', 'Crew'), opGroupName(c.dev)),
+                _info(t('Prime', 'Bounty'), c.pub.isEmpty ? t('Inconnue ou aucune', 'Unknown or none') : t('${fmt(int.parse(c.pub))} berrys', '${fmt(int.parse(c.pub))} berries')),
+                _info(t('Rareté', 'Rarity'), switch (c.rarity) { 4 => t('Légendaire', 'Legendary'), 3 => 'Rare', _ => t('Commune', 'Common') }),
               ] else if (isSeriesSys(c.sys))
                 owned || myTotal > 0
                     ? const SizedBox()

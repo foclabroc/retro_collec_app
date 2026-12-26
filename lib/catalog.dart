@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'game.dart';
 import 'da_list.dart';
 import 'db_list.dart';
+import 'op_list.dart';
 import 'wc_list.dart';
 import 'pk_list.dart';
 import 'web_img_stub.dart' if (dart.library.js_interop) 'web_img_web.dart';
@@ -42,9 +43,18 @@ const kDbBase = 'https://foclabroc.duckdns.org/db/';
 /// Série « Coupe du monde » : images hébergées sur le serveur de l'utilisateur (NNN.jpg = numéro Panini)
 const kWcBase = 'https://foclabroc.duckdns.org/wc/';
 
+/// Série « One Piece » : sous-dossier de pk (D:\pixeltrade\pk\op) : rien à ajouter dans Caddy ni dans la sauvegarde de nuit
+const kOpBase = 'https://foclabroc.duckdns.org/pk/op/';
+
 /// Séries à part (cartes en plein cadre, images sur le serveur maison, onglet dédié) : Pokémon, Dessins animés, Dragon Ball, Coupe du monde
-const kSeriesBase = {'pk': kPkBase, 'da': kDaBase, 'db': kDbBase, 'wc': kWcBase};
-bool isSeriesSys(String? sys) => sys == 'pk' || sys == 'da' || sys == 'db' || sys == 'wc';
+const kSeriesBase = {'pk': kPkBase, 'da': kDaBase, 'db': kDbBase, 'wc': kWcBase, 'op': kOpBase};
+bool isSeriesSys(String? sys) => sys == 'pk' || sys == 'da' || sys == 'db' || sys == 'wc' || sys == 'op';
+
+/// Groupe d'une carte One Piece (code dans `dev`)
+String opGroupName(String code) {
+  final g = kOpGroups[code];
+  return g == null ? code : t(g.$1, g.$2);
+}
 
 /// Nom du pays d'une carte Coupe du monde (code dans `dev`), avec ou sans drapeau
 String wcCountryName(String code, {bool flag = true}) {
@@ -305,6 +315,8 @@ class Catalog {
   static RcSystem get dbSet => RcSystem('db', 'Dragon Ball', (bySys['db'] ?? const <RcCard>[]).length, '', '', 0, '', '', 0);
   /// Série Coupe du monde (barre de progression des profils)
   static RcSystem get wcSet => RcSystem('wc', t('Coupe du monde', 'World Cup'), (bySys['wc'] ?? const <RcCard>[]).length, '', '', 0, '', '', 0);
+  /// Série One Piece (barre de progression des profils)
+  static RcSystem get opSet => RcSystem('op', 'One Piece', (bySys['op'] ?? const <RcCard>[]).length, '', '', 0, '', '', 0);
 
   static bool get loaded => cards.isNotEmpty;
   static RcSystem? system(String id) {
@@ -318,6 +330,7 @@ class Catalog {
     if (id == 'da') return daSet;
     if (id == 'db') return dbSet;
     if (id == 'wc') return wcSet;
+    if (id == 'op') return opSet;
     return null;
   }
 
@@ -556,6 +569,29 @@ class Catalog {
       cards[c.id] = c;
     }
     bySys['wc'] = wc;
+    // série One Piece : même principe (serveur : saga = 'op'), rangées dans « op »
+    // (dev = groupe (kOpGroups), pub = prime en berrys, vide si aucune ; rareté : 2 commune, 3 rare, 4 légendaire toujours brillante)
+    final op = <RcCard>[
+      for (var i = 0; i < kOpList.length; i++)
+        RcCard(
+          id: 'op_${(i + 1).toString().padLeft(3, '0')}',
+          sys: 'op',
+          num: i + 1,
+          title: kOpList[i].$1,
+          year: null,
+          dev: kOpList[i].$2,
+          pub: kOpList[i].$3 > 0 ? '${kOpList[i].$3}' : '',
+          genre: '',
+          rarity: kOpList[i].$4,
+          img: '${(i + 1).toString().padLeft(3, '0')}.jpg',
+          shot: null,
+          desc: '',
+        ),
+    ];
+    for (final c in op) {
+      cards[c.id] = c;
+    }
+    bySys['op'] = op;
   }
 
   /// Charge le catalogue déjà téléchargé. Faux si rien en local (premier lancement).

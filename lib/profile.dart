@@ -681,7 +681,7 @@ class _SetsFoldState extends State<SetsFold> {
 
   @override
   Widget build(BuildContext context) {
-    final sets = [...Catalog.systems, ...Catalog.sagaSystems, Catalog.pkSet, Catalog.daSet, Catalog.dbSet, Catalog.wcSet];
+    final sets = [...Catalog.systems, ...Catalog.sagaSystems, Catalog.pkSet, Catalog.daSet, Catalog.dbSet, Catalog.wcSet, Catalog.opSet];
     final done = sets.where((s) => s.count > 0 && widget.count(s.id) >= s.count).length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       InkWell(
@@ -1247,6 +1247,7 @@ class _PlayerProfilePageState extends State<PlayerProfilePage> {
                   _cmpRow(Catalog.daSet.name, Game.i.ownedIn('da'), _in('da'), Catalog.daSet.count),
                   _cmpRow(Catalog.dbSet.name, Game.i.ownedIn('db'), _in('db'), Catalog.dbSet.count),
                   _cmpRow(Catalog.wcSet.name, Game.i.ownedIn('wc'), _in('wc'), Catalog.wcSet.count),
+                  _cmpRow(Catalog.opSet.name, Game.i.ownedIn('op'), _in('op'), Catalog.opSet.count),
                 ]),
     ));
   }

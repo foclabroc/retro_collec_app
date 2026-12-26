@@ -21,5 +21,7 @@ AS $function$
          -- ajoute le 24/11
          ('platine', 1, 5, 15, 40),
          -- ajoute le 25/11
-         ('football', 50, 200, 580, 41) $function$
+         ('football', 50, 200, 580, 41),
+         -- ajoute le 26/12
+         ('onepiece', 20, 75, 150, 42) $function$
 

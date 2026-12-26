@@ -87,7 +87,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       final v = p.getInt(_kSysSortKey);
       if (v != null && mounted) setState(() => sysSort = v.clamp(0, 5));
       final m = p.getInt('rc_coll_mode') ?? (p.getBool('rc_coll_sagas') == true ? 1 : 0);
-      if (m != 0 && mounted) setState(() => mode = m.clamp(0, 6));
+      if (m != 0 && mounted) setState(() => mode = m.clamp(0, 7));
       if (p.getBool('rc_dash_open') == true && mounted) setState(() => dashOpen = true);
     }).catchError((_) {});
   }
@@ -134,18 +134,19 @@ class _LibraryScreenState extends State<LibraryScreen> {
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(color: kBg, borderRadius: BorderRadius.circular(13)),
-      // deux lignes de 3 : sur une seule ligne, 6 onglets devenaient trop petits
+      // deux lignes de 4 : sur une seule ligne, les onglets seraient trop petits
       child: Column(children: [
         Row(children: [
           b(0, t('🎮 Consoles', '🎮 Systems'), const Color(0xFF5AB0FF)),
           b(1, t('📚 Sagas', '📚 Sagas'), const Color(0xFFFF8AD8)),
           b(2, t('★★ Full art', '★★ Full art'), const Color(0xFFC18CFF)),
+          b(3, '⚡ Pokémon', const Color(0xFFFFD54F)),
         ]),
         const SizedBox(height: 4),
         Row(children: [
-          b(3, '⚡ Pokémon', const Color(0xFFFFD54F)),
           b(4, t('📺 Animés', '📺 Cartoons'), const Color(0xFF4FC3F7)),
           b(5, '🐉 Dragon Ball', const Color(0xFFFF8F3A)),
+          b(7, '☠ One Piece', const Color(0xFFE86A5C)),
           b(6, '⚽ Foot', const Color(0xFF4CC36B)),
         ]),
       ]),
@@ -204,7 +205,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         final sagaList = [for (final s in kSagas) if (Catalog.bySys[s.sys] != null && (!sysOwned || g.ownedIn(s.sys) > 0)) s];
         final faAll = mode == 2 ? fullArtCards() : const <RcCard>[];
         // onglets des séries à part : 3 Pokémon, 4 Dessins animés, 5 Dragon Ball (même grille)
-        final serSys = switch (mode) { 3 => 'pk', 4 => 'da', 5 => 'db', _ => null };
+        final serSys = switch (mode) { 3 => 'pk', 4 => 'da', 5 => 'db', 7 => 'op', _ => null };
         final pkAll = serSys != null ? (Catalog.bySys[serSys] ?? const <RcCard>[]) : const <RcCard>[];
         final pkMine = [for (final c in pkAll) if (g.owned[c.id]?.any((q) => q > 0) ?? false) c.id].length;
         final faMine = [for (final c in faAll) if ((g.owned[c.id]?[3] ?? 0) > 0) c.id].length;
@@ -252,6 +253,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                             3 => t('$pkMine / ${pkAll.length} · très très rare · ${pkAll.where((c) => c.rarity >= 4).length} brillantes', '$pkMine / ${pkAll.length} · very very rare · ${pkAll.where((c) => c.rarity >= 4).length} shiny'),
                             4 => t('$pkMine / ${pkAll.length} · très très rare, les cultes sont brillantes', '$pkMine / ${pkAll.length} · very very rare, cult classics are shiny'),
                             5 => t('$pkMine / ${pkAll.length} · booster Dragon Ball, les holos sont brillantes', '$pkMine / ${pkAll.length} · Dragon Ball booster, holos are shiny'),
+                            7 => t('$pkMine / ${pkAll.length} · avis de recherche, les légendaires sont brillantes', '$pkMine / ${pkAll.length} · wanted posters, legendaries are shiny'),
                             6 => t('$wcMine / ${wcAll.length} · Coupe du monde 2026, ${kWcCountries.length} pays', '$wcMine / ${wcAll.length} · World Cup 2026, ${kWcCountries.length} countries'),
                             _ => '',
                           },
@@ -406,7 +408,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final total = Catalog.total; // full art comptées à part
     final pct = total == 0 ? 0.0 : g.cards / total;
     final totalByR = List<int>.filled(5, 0), ownByR = List<int>.filled(5, 0);
-    var sagaTotal = 0, sagaMine = 0, faTotal = 0, faMine = 0, pkTotal = 0, pkMine = 0, daTotal = 0, daMine = 0, dbTotal = 0, dbMine = 0, wcTotal = 0, wcMine = 0;
+    var sagaTotal = 0, sagaMine = 0, faTotal = 0, faMine = 0, pkTotal = 0, pkMine = 0, daTotal = 0, daMine = 0, dbTotal = 0, dbMine = 0, wcTotal = 0, wcMine = 0, opTotal = 0, opMine = 0;
     for (final c in Catalog.cards.values) {
       if (c.isSaga) {
         // cartes de saga : ligne à part (pas dans les épiques)
@@ -429,6 +431,10 @@ class _LibraryScreenState extends State<LibraryScreen> {
       if (c.sys == 'wc') {
         wcTotal++;
         if (g.has(c.id)) wcMine++;
+      }
+      if (c.sys == 'op') {
+        opTotal++;
+        if (g.has(c.id)) opMine++;
       }
       totalByR[c.rarity]++;
       if (g.has(c.id)) ownByR[c.rarity]++;
@@ -491,6 +497,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   daTotal > 0 ? () => _setMode(4) : null),
               _bar('🐉 Dragon Ball', dbMine, dbTotal, const Color(0xFFFF8F3A), const Color(0xFFFFB27A),
                   dbTotal > 0 ? () => _setMode(5) : null),
+              _bar('☠ One Piece', opMine, opTotal, const Color(0xFFE86A5C), const Color(0xFFFF9C90),
+                  opTotal > 0 ? () => _setMode(7) : null),
               _bar('⚽ ${t('Foot', 'Football')}', wcMine, wcTotal, const Color(0xFF4CC36B), const Color(0xFF8BE0A0),
                   wcTotal > 0 ? () => _setMode(6) : null),
               // toucher une rareté : mes cartes de cette rareté
@@ -1256,8 +1264,8 @@ class _PkSlot extends StatelessWidget {
           ),
           alignment: Alignment.center,
           padding: EdgeInsets.all(w * 0.06),
-          // Coupe du monde : nom du joueur (plus parlant qu'un numéro)
-          child: card.sys == 'wc'
+          // Coupe du monde, One Piece : nom du joueur (plus parlant qu'un numéro)
+          child: card.sys == 'wc' || card.sys == 'op'
               ? Text(card.title,
                   textAlign: TextAlign.center,
                   maxLines: 3,

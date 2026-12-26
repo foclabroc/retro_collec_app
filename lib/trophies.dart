@@ -68,6 +68,7 @@ const kTrophies = [
   // ajouté le 24/11 (série Platine)
   TrophyDef('platine', '💿', 'Platine', 'Platinum', 'Finir # série(s) Platine', 'Complete # Platinum set(s)', [1, 5, 15]),
   TrophyDef('football', '⚽', 'Sélectionneur', 'Head coach', 'Avoir # joueurs de la Coupe du monde différents', 'Own # different World Cup players', [50, 200, 580]),
+  TrophyDef('onepiece', '☠', 'Roi des pirates', 'Pirate King', 'Avoir # cartes One Piece différentes', 'Own # different One Piece cards', [20, 75, 150]),
 ];
 
 TrophyDef? trophyDef(String k) {

@@ -12,6 +12,8 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('☠', 'Nouvelle série One Piece : 150 avis de recherche avec la prime de chaque personnage, un onglet dans la Collection, un booster à 400 pièces (8 cartes, au moins une légendaire) et le trophée « Roi des pirates »',
+      'New One Piece set: 150 wanted posters with each character\'s bounty, a tab in the Collection, a 400-coin booster (8 cards, at least one legendary) and the "Pirate King" trophy'),
   ('↕', 'Curseur à droite des longues listes : glisse-le pour défiler très vite',
       'Slider on the right of long lists: drag it to scroll really fast'),
   ('🔎', 'Bouton « Possédées » partout : consoles, sagas, albums, Mes cartes, Bourse et albums des voisins',

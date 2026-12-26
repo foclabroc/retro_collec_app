@@ -175,6 +175,7 @@ class _PacksScreenState extends State<PacksScreen> {
       'mystery' => t('Paquet mystère', 'Mystery pack'),
       'dragonball' => t('Booster Dragon Ball', 'Dragon Ball booster'),
       'football' => t('Booster Coupe du monde', 'World Cup booster'),
+      'onepiece' => t('Booster One Piece', 'One Piece booster'),
       _ => t('Paquet mixte', 'Mixed pack'),
     };
     final ok = await showDialog<bool>(
@@ -490,6 +491,7 @@ class _PacksScreenState extends State<PacksScreen> {
                     shop('dragonball', 'Dragon Ball', 'Dragon Ball', t('8 cartes Dragon Ball dont au moins une holo', '8 Dragon Ball cards, at least one holo'), () => _open('dragonball')),
                     shop('football', t('Coupe du monde', 'World Cup'), t('Coupe du monde', 'World Cup'),
                         t('8 joueurs de la Coupe du monde dont au moins une légendaire', '8 World Cup players, at least one legendary'), () => _open('football')),
+                    shop('onepiece', 'One Piece', 'One Piece', t('8 avis de recherche dont au moins un légendaire', '8 wanted posters, at least one legendary'), () => _open('onepiece')),
                   ],
                 );
               }),
@@ -543,8 +545,8 @@ class _PacksScreenState extends State<PacksScreen> {
               const SizedBox(height: 8),
               Text(t('Finition brillante : ${livePct('holo')} · dorée : ${livePct('gold')} · full art (épiques et légendaires) : ${livePct('fullart')}', 'Holo finish: ${livePct('holo')} · gold: ${livePct('gold')} · full art (epic and legendary): ${livePct('fullart')}'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
               const SizedBox(height: 4),
-              Text(t('Cartes spéciales, par carte : saga ${livePct('saga')} · Pokémon ${livePct('pk')} · Dessins animés ${livePct('da')} · Dragon Ball ${livePct('db')} · Coupe du monde ${livePct('wc')}',
-                      'Special cards, per card: saga ${livePct('saga')} · Pokémon ${livePct('pk')} · Cartoons ${livePct('da')} · Dragon Ball ${livePct('db')} · World Cup ${livePct('wc')}'),
+              Text(t('Cartes spéciales, par carte : saga ${livePct('saga')} · Pokémon ${livePct('pk')} · Dessins animés ${livePct('da')} · Dragon Ball ${livePct('db')} · Coupe du monde ${livePct('wc')} · One Piece ${livePct('op')}',
+                      'Special cards, per card: saga ${livePct('saga')} · Pokémon ${livePct('pk')} · Cartoons ${livePct('da')} · Dragon Ball ${livePct('db')} · World Cup ${livePct('wc')} · One Piece ${livePct('op')}'),
                   style: const TextStyle(color: Colors.white54, fontSize: 12)),
               const SizedBox(height: 4),
               Text(t('Paquet premium : une rare ou mieux garantie · Dragon Ball : 8 cartes, au moins une holo · épique ou mieux garantie tous les 30 paquets',
@@ -566,6 +568,7 @@ const _kOfferColor = {
   'mystery': Color(0xFF8E2D8E),
   'dragonball': Color(0xFFE8641B),
   'football': Color(0xFF1E9E4A),
+  'onepiece': Color(0xFFB3322A),
   'gift': Color(0xFFD8453C),
   'lot': Color(0xFF534AB7),
 };
@@ -577,6 +580,7 @@ String _offerLabel(String kind) => switch (kind) {
       'mystery' => t('Mystère', 'Mystery'),
       'dragonball' => 'Dragon Ball',
       'football' => t('Coupe du monde', 'World Cup'),
+        'onepiece' => 'One Piece',
       'gift' => t('Cadeau', 'Gift'),
       'lot' => t('Lot', 'Bundle'),
       _ => t('Mixte', 'Mixed'),
@@ -1119,6 +1123,7 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
                     'pokemon' => t('Booster Pokémon', 'Pokémon booster'),
                     'cartoon' => t('Booster Dessins animés', 'Cartoons booster'),
                     'dragonball' => t('Booster Dragon Ball', 'Dragon Ball booster'),
+                    'onepiece' => t('Booster One Piece', 'One Piece booster'),
                     'football' => t('Booster Coupe du monde', 'World Cup booster'),
                     'premium' => t('Paquet premium', 'Premium pack'),
                     'mystery' => t('Paquet mystère', 'Mystery pack'),
@@ -1467,6 +1472,7 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
         'cartoon' => const Color(0xFF0288D1),
         'dragonball' => const Color(0xFFE8641B),
         'football' => const Color(0xFF1E9E4A),
+        'onepiece' => const Color(0xFFB3322A),
         'premium' => const Color(0xFF854F0B),
         'mystery' => const Color(0xFF8E2D8E),
         'gift' => const Color(0xFFD8453C),
@@ -1483,6 +1489,7 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
         'cartoon' => t('Dessins animés', 'Cartoons'),
         'dragonball' => 'Dragon Ball',
         'football' => t('Coupe du monde', 'World Cup'),
+        'onepiece' => 'One Piece',
         'premium' => t('Premium', 'Premium'),
         'mystery' => t('Mystère', 'Mystery'),
         'gift' => t('Cadeau', 'Gift'),
@@ -2877,6 +2884,7 @@ String? _specialBoosterImg(String? kind) => switch (kind) {
       'cartoon' => 'assets/booster_da.webp',
       'dragonball' => 'assets/booster_db.webp',
       'football' => 'assets/booster_wc.webp',
+      'onepiece' => 'assets/booster_op.webp',
       _ => null,
     };
 
