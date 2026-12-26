@@ -1,5 +1,12 @@
 # Pixel Trade — Changelog
 
+## v1.0.62
+
+_Version 1.0.62+63. Pas de cadeau de version. SQL : `sql/2026-12-26_sagas_10.sql`, avant l'appli._
+
+- 📚 10 sagas : Batman, Assassin's Creed, Bomberman, Spider-Man, Metal Gear, Tekken, Grand Theft Auto, Astérix, Tomb Raider, Need for Speed (`kSagas`, logos `assets/sagas/<id>.webp`) ; 29 sagas, 290 cartes
+- 🏆 Trophée Sagas : or à 29 sagas
+
 ## v1.0.61
 
 _Version 1.0.61+62. Pas de cadeau de version. SQL : `sql/2026-12-26_consoles_ps3_xbox360_cpc_msdos.sql`, après `retro_collec_assets` et avant l'appli._

@@ -12,6 +12,9 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('📚', '10 nouvelles sagas : Batman, Assassin\'s Creed, Bomberman, Spider-Man, Metal Gear, Tekken, Grand Theft Auto, Astérix, Tomb Raider et Need for Speed (10 cartes chacune), et le trophée Sagas en or demande maintenant les 29 sagas',
+      '10 new sagas: Batman, Assassin\'s Creed, Bomberman, Spider-Man, Metal Gear, Tekken, Grand Theft Auto, Asterix, Tomb Raider and Need for Speed (10 cards each); the Sagas trophy gold now needs all 29 sagas'),
+  ('#', 'Aussi depuis la 1.0.61', 'Also since 1.0.61'),
   ('🎮', '4 nouvelles consoles, 500 cartes : PlayStation 3 (150), Xbox 360 (150) et deux ordinosaures, Amstrad CPC (100) et MS-DOS (100), avec 40 full art possibles et leur série Platine',
       '4 new systems, 500 cards: PlayStation 3 (150), Xbox 360 (150) and two computer dinosaurs, Amstrad CPC (100) and MS-DOS (100), with 40 possible full arts and their Platinum sets'),
   ('🏆', 'Trophée « Console complète » : l\'or demande maintenant les 34 consoles',

@@ -35,7 +35,7 @@
 
 ## 🎮 Le jeu
 
-**3863 cartes** de jaquettes de jeux, réparties en **34 séries** (de 50 à 200 cartes par console, 863 ajoutées le 15/11 depuis la réserve), plus **12 sagas** en cartes holo (Mario, Sonic, Zelda, Pokémon, Resident Evil, Castlevania, Kirby, Street Fighter, Crash Bandicoot, Donkey Kong, Mortal Kombat, Final Fantasy) :
+**3863 cartes** de jaquettes de jeux, réparties en **34 séries** (de 50 à 200 cartes par console, 863 ajoutées le 15/11 depuis la réserve), plus **29 sagas** en cartes holo (Mario, Sonic, Zelda, Pokémon, Resident Evil, Castlevania, Kirby, Street Fighter, Crash Bandicoot, Donkey Kong, Mortal Kombat, Final Fantasy, Mega Man, Tetris, Rayman, Pac-Man, Metroid, Disney, Star Wars, Batman, Assassin's Creed, Bomberman, Spider-Man, Metal Gear, Tekken, Grand Theft Auto, Astérix, Tomb Raider, Need for Speed) :
 
 | Sega | Nintendo | Autres |
 |---|---|---|
