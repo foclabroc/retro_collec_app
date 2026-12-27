@@ -636,7 +636,7 @@ class HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 ? t('📚 Saga ${saga.name} complète : +$coins pièces et +2 pixels !', '📚 ${saga.name} saga complete: +$coins coins and +2 pixels!')
                 : t('Saga ${saga.name} à moitié : +$coins pièces !', '${saga.name} saga half done: +$coins coins!'))
             : e['old'] != null
-                ? t('Série $sys : ${e['old']} cartes, l\'ancienne série complète : +$coins pièces !', '$sys set: ${e['old']} cards, the old full set: +$coins coins!')
+                ? t('$sys : cap des ${e['old']} cartes atteint sur ${Catalog.system(e['sys'] as String? ?? '')?.count ?? '?'} : +$coins pièces !', '$sys: ${e['old']} of ${Catalog.system(e['sys'] as String? ?? '')?.count ?? '?'} cards reached: +$coins coins!')
                 : e['platine'] == true
                     ? t('Série $sys complète : +$coins pièces ! ✦ Série Platine débloquée', '$sys set complete: +$coins coins! ✦ Platinum set unlocked')
                     : t('Série $sys à ${e['step']} % : +$coins pièces !', '$sys set at ${e['step']}%: +$coins coins!');

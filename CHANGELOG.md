@@ -1,5 +1,12 @@
 # Pixel Trade — Changelog
 
+## v1.0.64
+
+_Version 1.0.64+65. Pas de SQL ni de cadeau de version._
+
+- 🛠 Paquet contenant des cartes inconnues de la version installée : fenêtre « Mise à jour nécessaire » (avant : paquet vide, cartes gagnées sans le dire)
+- 🏅 Prime « ancienne série complète » : message plus clair (« cap des 100 cartes atteint sur 150 »)
+
 ## v1.0.63
 
 _Version 1.0.63+64. Pas de cadeau de version. Avant l'appli : images dans `D:\pixeltrade\pk\op`, puis `sql/2026-12-26_serie_one_piece.sql`._

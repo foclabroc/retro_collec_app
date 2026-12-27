@@ -12,6 +12,9 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('🛠', 'Un paquet d\'une nouvelle série ouvert avec une ancienne version prévient et propose la mise à jour, au lieu de paraître vide. Prime des consoles agrandies : message plus clair',
+      'Opening a pack from a new set with an old version now warns you and offers the update instead of looking empty. Clearer message for the expanded systems bonus'),
+  ('#', 'Aussi depuis la 1.0.63', 'Also since 1.0.63'),
   ('☠', 'Nouvelle série One Piece : 150 avis de recherche avec la prime de chaque personnage, un onglet dans la Collection, un booster à 400 pièces (8 cartes, au moins une légendaire) et le trophée « Roi des pirates ». Un booster One Piece s\'ajoute au cadeau du dimanche',
       'New One Piece set: 150 wanted posters with each character\'s bounty, a tab in the Collection, a 400-coin booster (8 cards, at least one legendary) and the "Pirate King" trophy. The Sunday gift now includes a One Piece booster'),
   ('↕', 'Curseur à droite des longues listes : glisse-le pour défiler très vite',

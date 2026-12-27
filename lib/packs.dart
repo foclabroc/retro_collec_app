@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -17,6 +18,8 @@ import 'main.dart';
 import 'notifs.dart';
 import 'retro_theme.dart';
 import 'server.dart';
+import 'update_check.dart';
+import 'web_audio_stub.dart' if (dart.library.js_interop) 'web_audio_web.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Boutique de paquets + ouverture animée (déchirer, révéler, effets par rareté)
@@ -810,18 +813,52 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
 
   void _load(Map<String, dynamic> r) {
     final list = <_Pulled>[];
+    var unknown = 0; // cartes d'une série plus récente que cette version de l'appli
     for (final c in (r['cards'] as List? ?? const [])) {
       final card = Catalog.cards[c['c'] as String];
-      if (card == null) continue;
+      if (card == null) {
+        unknown++;
+        continue;
+      }
       list.add(_Pulled(card, (c['f'] as num).toInt(), (c['r'] as num).toInt(), c['n'] == true));
     }
     // du plus commun au plus rare : le meilleur pour la fin, les Platine tout au bout
     list.sort((a, b) => ((a.plat ? 100 : 0) + a.r * 4 + a.f).compareTo((b.plat ? 100 : 0) + b.r * 4 + b.f));
     pulled = list;
+    if (unknown > 0) WidgetsBinding.instance.addPostFrameCallback((_) => _tooOld(unknown));
     Catalog.warmImages([for (final p in list) p.card]); // images prêtes avant le retournement
     booster = (r['choice'] as num?)?.toInt();
     // cadeau : pas de choix, donc pas de « tu as raté »
     missed = widget.kind != 'gift' && r['missed'] is Map && Catalog.cards[(r['missed'] as Map)['c']] != null ? r['missed'] as Map : null;
+  }
+
+  /// Appli trop ancienne (page web restée ouverte, APK pas à jour) : les cartes sont gagnées mais inconnues ici.
+  /// Avant : elles disparaissaient sans un mot (paquet vide, 27/12).
+  Future<void> _tooOld(int n) async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t('Mise à jour nécessaire', 'Update needed')),
+        content: Text(t(
+            'Ce paquet contient $n carte${n > 1 ? 's' : ''} d\'une nouvelle série que cette version du jeu ne connaît pas encore. Rien n\'est perdu : ${n > 1 ? 'elles sont' : 'elle est'} dans ta collection, visible${n > 1 ? 's' : ''} dès la mise à jour.',
+            'This pack has $n card${n > 1 ? 's' : ''} from a new set this version of the game does not know yet. Nothing is lost: you will see ${n > 1 ? 'them' : 'it'} in your collection after updating.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t('Plus tard', 'Later'))),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(ctx);
+              if (kIsWeb) {
+                webReload();
+              } else {
+                updateGateKey.currentState?.check(manual: true);
+              }
+            },
+            child: Text(kIsWeb ? t('Recharger', 'Reload') : t('Mettre à jour', 'Update')),
+          ),
+        ],
+      ),
+    );
   }
 
   /// Booster choisi : le serveur donne ses cartes, puis on passe au paquet à déchirer.
@@ -1671,7 +1708,7 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
                   ? t('Saga $name à $step % : +$coins pièces${px > 0 ? ' et +$px pixels' : ''}',
                       '$name saga at $step%: +$coins coins${px > 0 ? ' and +$px pixels' : ''}')
                   : old != null
-                      ? t('Série $name : $old cartes, l\'ancienne série complète : +$coins pièces', '$name set: $old cards, the old full set: +$coins coins')
+                      ? t('$name : cap des $old cartes atteint sur ${Catalog.system(e['sys'] as String? ?? '')?.count ?? '?'}, +$coins pièces. Encore 2 000 à la série complète', '$name: $old of ${Catalog.system(e['sys'] as String? ?? '')?.count ?? '?'} cards reached, +$coins coins. 2,000 more for the full set')
                       : t('Série $name à $step % : +$coins pièces', '$name set at $step%: +$coins coins'),
               style: const TextStyle(color: Color(0xFFFFD166), fontWeight: FontWeight.w900),
             ),
