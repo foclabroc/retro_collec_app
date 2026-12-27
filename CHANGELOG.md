@@ -1,5 +1,12 @@
 # Pixel Trade — Changelog
 
+## v1.0.66
+
+_Version 1.0.66+67. Pas de cadeau de version. Avant l'appli : `sql/2026-12-27_cartouches_bonus.sql`._
+
+- 🕹 Cartouches bonus : 1 paquet sur 30 (réglable), 2 fois plus dans les paquets d'une console finie ; Pixels ×2 (24 h), Moitié prix (10 paquets, 15 h), Chance ×2 (10 paquets), Duels ×2 (24 h), Recyclage ×2 (1 h) ; une seule active à la fois, éjecter = perdue, ni vente ni échange
+- 🏷 Les promos d'événement s'affichent aussi sur les boosters Dragon Ball, Coupe du monde et One Piece ; les gains de duel et de recyclage affichés tiennent compte des événements ×2
+
 ## v1.0.65
 
 _Version 1.0.65+66. Pas de cadeau de version. Avant l'appli : `sql/2026-12-27_pile_de_jaquettes.sql`._

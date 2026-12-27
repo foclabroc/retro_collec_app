@@ -106,28 +106,49 @@ const kSpecialPrice = {'star': 15, 'sconsole': 25, 'gold': 40, 'cartoon': 70, 'p
 final kPackPrice = <String, int>{'free': 0, 'mixte': 100, 'console': 150, 'premium': 400, 'mystery': 120, 'dragonball': 400, 'football': 400, 'onepiece': 400, 'gift': 0, 'lot': 0};
 
 /// Réglages en direct (page admin → rc_config « live ») : chances en %, coffre des défis.
-final rcLive = <String, num>{'saga': 3.2, 'holo': 5, 'gold': 0.5, 'fullart': 3, 'pk': 0.15, 'da': 0.15, 'db': 0.15, 'wc': 0.15, 'op': 0.15, 'chest_coins': 500, 'chest_pixels': 2};
+final rcLive = <String, num>{'saga': 3.2, 'holo': 5, 'gold': 0.5, 'fullart': 3, 'pk': 0.15, 'da': 0.15, 'db': 0.15, 'wc': 0.15, 'op': 0.15, 'chest_coins': 500, 'chest_pixels': 2, 'bonus': 30};
 
 /// Applique les réglages reçus du serveur (prix des paquets compris)
 void applyLive(dynamic m) {
   if (m is! Map) return;
   // promos en cours (effet d'événement) : % de réduction par paquet
   final promo = m['promo'] is Map ? m['promo'] as Map : const {};
-  for (final k in const ['mixte', 'console', 'premium', 'mystery', 'lot']) {
+  for (final k in _kPromoKinds) {
     final p = promo[k];
-    kPackPromo[k] = p is num ? p.toInt().clamp(0, 90) : 0;
+    _eventPromo[k] = p is num ? p.toInt().clamp(0, 90) : 0;
   }
   for (final k in const ['mixte', 'console', 'premium', 'mystery']) {
     final v = m[k];
     if (v is num) kPackBase[k] = v.toInt();
-    // même calcul que le serveur (rc__pack_price)
-    kPackPrice[k] = (kPackBase[k] ?? kPackPrice[k] ?? 0) * (100 - (kPackPromo[k] ?? 0)) ~/ 100;
   }
+  _prices();
   for (final k in rcLive.keys.toList()) {
     final v = m[k];
     if (v is num) rcLive[k] = v;
   }
 }
+
+const _kPromoKinds = ['mixte', 'console', 'premium', 'mystery', 'dragonball', 'football', 'onepiece', 'lot'];
+final _eventPromo = <String, int>{};
+bool _half = false; // cartouche « Moitié prix » active (Carts)
+
+/// Prix affichés, même calcul que le serveur (rc__price_for) : la meilleure des deux réductions,
+/// événement ou cartouche ; le lot de 5 n'a pas la cartouche
+void _prices() {
+  for (final k in _kPromoKinds) {
+    final e = _eventPromo[k] ?? 0;
+    kPackPromo[k] = _half && k != 'lot' && e < 50 ? 50 : e;
+    if (kPackBase.containsKey(k)) kPackPrice[k] = kPackBase[k]! * (100 - kPackPromo[k]!) ~/ 100;
+  }
+}
+
+void setHalfPrice(bool on) {
+  _half = on;
+  _prices();
+}
+
+/// Réglage en direct entier (« 1 paquet sur N »)
+int livePctN(String k) => (rcLive[k] ?? 0).round();
 
 /// Chance en texte : « 3,2 % » / « 3.2% »
 String livePct(String k) {
@@ -140,7 +161,7 @@ int liveInt(String k) => (rcLive[k] ?? 0).toInt();
 const kLotPrice = 500; // lot de 5 paquets mixtes (gratuit le samedi)
 
 /// Prix de base des paquets (avant promo) et promos en cours (%), venus du serveur
-final kPackBase = <String, int>{'mixte': 100, 'console': 150, 'premium': 400, 'mystery': 120};
+final kPackBase = <String, int>{'mixte': 100, 'console': 150, 'premium': 400, 'mystery': 120, 'dragonball': 400, 'football': 400, 'onepiece': 400};
 final kPackPromo = <String, int>{};
 
 /// Prix du lot de 5 paquets, promo comprise
@@ -673,6 +694,8 @@ String errText(Object e) {
     }
     return switch (e.message) {
       'pas assez de pièces' => t('Pas assez de pièces', 'Not enough coins'),
+      'bonus en cours' => t('La fente est occupée : une seule cartouche à la fois', 'The slot is taken: one cartridge at a time'),
+      'aucune cartouche' => t('Tu n\'as plus cette cartouche', 'You don\'t have this cartridge anymore'),
       'platine verrouillee' => t('🔒 Platine verrouillée : il faut d\'abord finir la console à 100 %', '🔒 Platinum locked: the console must be completed to 100% first'),
       'pas assez de pixels' => t('Pas assez de pixels', 'Not enough pixels'),
       'pas ton tour' => t('Ce n\'est pas ton tour', 'It\'s not your turn'),

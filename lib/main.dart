@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import 'library.dart';
 import 'audio.dart';
+import 'cartouches.dart';
 import 'cards.dart';
 import 'defis.dart';
 import 'catalog.dart';
@@ -1043,6 +1044,7 @@ class TabHeader extends StatelessWidget {
             ),
           ),
           ...actions,
+          if (icon != 'packs') const CartLed(), // cartouche bonus active (la console est dans Paquets)
           const SizedBox(width: 6),
           // pixels (boosters spéciaux) et pièces
           Flexible(

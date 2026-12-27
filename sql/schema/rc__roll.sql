@@ -2,7 +2,7 @@ create or replace function public.rc__roll(p_min integer)
  returns integer
  language plpgsql
 as $function$
-declare x float := random() * 100; m float := least(coalesce(public.rc__effect('rare_x'), 1), 5);
+declare x float := random() * 100; m float := least(greatest(coalesce(public.rc__effect('rare_x'), 1), coalesce(nullif(current_setting('rc.luck', true), ''), '1')::int), 5);
 begin
   if p_min >= 3 then return case when x < 15 then 4 else 3 end; end if;
   if p_min = 2 then return case when x < 5 then 4 when x < 25 then 3 else 2 end; end if;

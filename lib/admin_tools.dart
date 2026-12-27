@@ -571,6 +571,7 @@ class _ToolsTab extends StatelessWidget {
           line(t('One Piece (par carte de paquet)', 'One Piece (per pack card)'), '${v('op')} %'),
           line(t('Paquets mixte · console · premium · mystère', 'Packs mixed · console · premium · mystery'),
               '${v('mixte')} · ${v('console')} · ${v('premium')} · ${v('mystery')} 🪙'),
+          line(t('Cartouche bonus : 1 paquet sur', 'Bonus cartridge: 1 pack in'), '${v('bonus')}'),
           line(t('Coffre des défis', 'Challenge chest'), '${v('chest_coins')} 🪙 + ${v('chest_pixels')} ▦ + 1 premium'),
           const SizedBox(height: 8),
           Row(children: [
@@ -585,7 +586,7 @@ class _ToolsTab extends StatelessWidget {
                 await _run(
                     () => RcServer.adminSetLive(const {
                           'saga': 3.2, 'holo': 5, 'gold': 0.5, 'fullart': 3, 'pk': 0.15, 'da': 0.15, 'db': 0.15, 'wc': 0.15, 'op': 0.15, 'mixte': 100, 'console': 150,
-                          'premium': 400, 'mystery': 120, 'chest_coins': 500, 'chest_pixels': 2,
+                          'premium': 400, 'mystery': 120, 'chest_coins': 500, 'chest_pixels': 2, 'bonus': 30,
                         }).then(applyLive),
                     t('Valeurs d\'origine remises', 'Defaults restored'),
                     reload);
@@ -597,7 +598,7 @@ class _ToolsTab extends StatelessWidget {
   }
 
   Future<void> _editLive(BuildContext context, Map<String, dynamic> live, Future<void> Function() reload) async {
-    const keys = ['saga', 'holo', 'gold',     'fullart', 'pk', 'da', 'db', 'wc', 'op', 'mixte', 'console', 'premium', 'mystery', 'chest_coins', 'chest_pixels'];
+    const keys = ['saga', 'holo', 'gold',     'fullart', 'pk', 'da', 'db', 'wc', 'op', 'mixte', 'console', 'premium', 'mystery', 'bonus', 'chest_coins', 'chest_pixels'];
     final labels = {
           'pk': t('Pokémon (%)', 'Pokémon (%)'),
           'da': t('Dessins animés (%)', 'Cartoons (%)'),
@@ -612,6 +613,7 @@ class _ToolsTab extends StatelessWidget {
       'console': t('Paquet console 🪙', 'Console pack 🪙'),
       'premium': t('Paquet premium 🪙', 'Premium pack 🪙'),
       'mystery': t('Paquet mystère 🪙', 'Mystery pack 🪙'),
+      'bonus': t('Cartouche bonus : 1 paquet sur (0 = jamais)', 'Bonus cartridge: 1 pack in (0 = never)'),
       'chest_coins': t('Coffre : pièces', 'Chest: coins'),
       'chest_pixels': t('Coffre : pixels', 'Chest: pixels'),
     };

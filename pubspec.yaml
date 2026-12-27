@@ -1,7 +1,7 @@
 name: retro_collec
 description: Pixel Trade — collection multijoueur de boîtes de jeux rétro (paquets, échanges, marché) by foclabroc
 publish_to: 'none'
-version: 1.0.65+66
+version: 1.0.66+67
 
 environment:
   sdk: '>=3.0.0 <4.0.0'

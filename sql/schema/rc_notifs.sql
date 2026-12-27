@@ -30,7 +30,7 @@ AS $function$
     'free_in', public.rc__free_in(p_device),
     'free_at', (select coalesce(extract(epoch from last_free_at)::bigint, 0) from public.rc_players where device = p_device),
     'lot_free', (select public.rc__lot_day() and lot_free is distinct from public.rc__today() from public.rc_players where device = p_device),
-    'lot_price', public.rc__lot_price(),
+    'lot_price', public.rc__lot_price(), 'bonus', public.rc__bonus_json(p_device),
     'sunday', (select public.rc__sunday() and sunday_got is distinct from public.rc__today() from public.rc_players where device = p_device),
     'chat', (select count(*)::int from public.rc_chat c, public.rc_players me
               where me.device = p_device and c.id > me.chat_seen and c.device <> p_device and not c.hidden),

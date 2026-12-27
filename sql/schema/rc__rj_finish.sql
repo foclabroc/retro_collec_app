@@ -22,11 +22,11 @@ begin
   perform public.rc__wbump(g.p1, 'play', 1);
   perform public.rc__wbump(g.p2, 'play', 1);
   if p_winner = 0 then
-    update public.rc_players set coins = coins + 10 * m where device in (g.p1, g.p2);
+    update public.rc_players set coins = coins + 10 * greatest(m, public.rc__bonus_x(device, 'duel')) where device in (g.p1, g.p2);
   else
-    update public.rc_players set coins = coins + 150 * m, pixels = pixels + 1
+    update public.rc_players set coins = coins + 150 * greatest(m, public.rc__bonus_x(device, 'duel')), pixels = pixels + 1
      where device = case when p_winner = 1 then g.p1 else g.p2 end;
-    update public.rc_players set coins = coins + 10 * m
+    update public.rc_players set coins = coins + 10 * greatest(m, public.rc__bonus_x(device, 'duel'))
      where device = case when p_winner = 1 then g.p2 else g.p1 end;
   end if;
 end $function$;

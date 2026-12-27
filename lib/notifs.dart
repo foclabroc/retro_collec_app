@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'audio.dart';
+import 'cartouches.dart';
 import 'catalog.dart';
 import 'game.dart';
 import 'live_link.dart';
@@ -125,6 +126,7 @@ class Notifs extends ChangeNotifier {
       reacts = (r['reacts'] as num? ?? 0).toInt();
       lotFree = r['lot_free'] == true;
       sunday = r['sunday'] == true;
+      Carts.i.apply(r['bonus']); // cartouches bonus
       _lastTrades = t0;
       trades = t0;
       sales = s;

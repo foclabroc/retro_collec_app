@@ -16,7 +16,7 @@ begin
   if total - p_qty < 1 then raise exception 'dernier exemplaire'; end if;
   if not public.rc__take(p_device, p_card, p_finish, p_qty) then raise exception 'pas assez d''exemplaires'; end if;
   select rarity into r from public.rc_cards where id = p_card;
-  gain := public.rc__recycle_value(r, p_finish) * p_qty * least(coalesce(public.rc__effect('recycle_x'), 1), 5);
+  gain := public.rc__recycle_value(r, p_finish) * p_qty * least(greatest(coalesce(public.rc__effect('recycle_x'), 1), public.rc__bonus_x(p_device, 'rec')), 5);
   update public.rc_players set fragments = fragments + gain where device = p_device;
   ev := public.rc__bump(p_device, 'recycle', p_qty);
   perform public.rc__rescore(p_device);

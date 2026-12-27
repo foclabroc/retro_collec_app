@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'audio.dart';
+import 'cartouches.dart';
 import 'booster_choice.dart';
 import 'cards.dart';
 import 'catalog.dart';
@@ -30,6 +31,7 @@ Future<void> openPackFlow(BuildContext context, String kind, [String? sys]) asyn
   _packFlows++;
   try {
     final r = await Game.i.openChoice(kind, sys);
+    if (Carts.i.packs != null) Notifs.i.refresh(); // cartouche comptée en paquets : prix et reste à jour
     if (!context.mounted) return;
     await showPackOpening(context, r, kind, sys);
   } finally {
@@ -398,7 +400,7 @@ class _PacksScreenState extends State<PacksScreen> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: Listenable.merge([Game.i, Notifs.i, Events.i]), // Events : chances « rare_x » en direct
+      listenable: Listenable.merge([Game.i, Notifs.i, Events.i, Carts.i]), // Events : chances « rare_x » en direct
       builder: (context, _) {
         final g = Game.i, n = Notifs.i;
         final stock = n.gifts + n.cardStock + n.lots + (pending != null ? 1 : 0);
@@ -422,6 +424,8 @@ class _PacksScreenState extends State<PacksScreen> {
           TabHeader(t('Paquets', 'Packs'), icon: 'packs'),
           Expanded(
             child: ListView(controller: _scroll, padding: const EdgeInsets.fromLTRB(14, 4, 14, 24), children: [
+              // cartouche bonus : une seule fente
+              const CartConsole(),
               // catégorie Pixels : une ligne compacte, les boosters spéciaux dans un sous-menu
               _PixelsRow(g.pixels, onTap: _openPixels),
               // paquets en stock : déjà payés ou offerts, ouverts seulement quand on les déchire
@@ -523,7 +527,7 @@ class _PacksScreenState extends State<PacksScreen> {
               const SizedBox(height: 12),
               // chances par carte d'un paquet mixte (rc__roll du serveur) ; un événement « rare_x » multiplie épique et légendaire
               Builder(builder: (context) {
-                final m = Events.i.rareMult;
+                final m = Carts.i.rareMult;
                 String pc(double v) => t('${(v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1)).replaceAll('.', ',')} %', '${v == v.roundToDouble() ? v.toInt() : v.toStringAsFixed(1)}%');
                 final odds = [(0, 60 - 4 * (m - 1)), (1, 26.0), (2, 10.0), (3, 3.2 * m), (4, 0.8 * m)];
                 return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -539,6 +543,9 @@ class _PacksScreenState extends State<PacksScreen> {
                   ]),
                   if (m > 1) ...[
                     const SizedBox(height: 6),
+                    if (Carts.i.on('luck') && Events.i.rareMult < 2)
+                      Text(t('🍀 Cartouche Chance : épiques et légendaires ×2', '🍀 Luck cartridge: epic and legendary ×2'), style: const TextStyle(color: Color(0xFF8BE994), fontSize: 12, fontWeight: FontWeight.w800))
+                    else
                     Text(t('🔥 Événement en cours : épiques et légendaires ×${(m == m.roundToDouble() ? '${m.toInt()}' : m.toStringAsFixed(1)).replaceAll('.', ',')}',
                             '🔥 Live event: epic and legendary ×${m == m.roundToDouble() ? '${m.toInt()}' : m.toStringAsFixed(1)}'),
                         style: const TextStyle(color: Color(0xFFFFB27A), fontSize: 12, fontWeight: FontWeight.w800)),
@@ -1105,6 +1112,7 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
     if (idx + 1 >= pulled.length) {
       setState(() => phase = _Phase.summary);
       RcAudio.sfx('tier');
+      _found();
     } else {
       setState(() => idx++);
       _prepare();
@@ -1132,6 +1140,19 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
       phase = _Phase.summary;
     });
     RcAudio.sfx('tier');
+    _found();
+  }
+
+  /// Cartouche bonus dans le paquet : montrée une fois, après les cartes
+  bool _cartShown = false;
+  Future<void> _found() async {
+    final k = res['bonus'];
+    if (_cartShown || k is! String) return;
+    _cartShown = true;
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (mounted) await showCartFound(context, k);
+    Notifs.i.refresh();
+    if (mounted) setState(() {});
   }
 
   // ── Construction ──────────────────────────────────────────────────────
@@ -1731,6 +1752,7 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
             : widget.kind == 'lot'
                 ? 'buylot' // lot de 5 terminé : en racheter un
                 : (widget.kind == 'free' || widget.kind == 'gift' ? 'mixte' : widget.kind); // même catégorie que le paquet acheté
+    final pixX = (res['pixel_x'] as num?)?.toInt() ?? Events.i.pixelMult; // multiplicateur appliqué par le serveur
     final pix = kSpecialPrice[again]; // paquet spécial : payé en pixels
     final lotFree = Notifs.i.lotFree;
     final price = again == 'buylot' ? (lotFree ? 0 : lotPrice) : (pix == null ? kPackPrice[again]! : 0);
@@ -1773,11 +1795,19 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
               const SizedBox(width: 8),
               // événement « pixels ×2 » : le serveur multiplie le gain
               Text(
-                  Events.i.pixelMult > 1
-                      ? t('+${Events.i.pixelMult} pixels (événement ×${Events.i.pixelMult}) · ${Game.i.pixels} pixels',
-                          '+${Events.i.pixelMult} pixels (event ×${Events.i.pixelMult}) · ${Game.i.pixels} pixels')
+                  pixX > 1
+                      ? t('+$pixX pixels (${pixX > Events.i.pixelMult ? 'cartouche' : 'événement'} ×$pixX) · ${Game.i.pixels} pixels',
+                          '+$pixX pixels (${pixX > Events.i.pixelMult ? 'cartridge' : 'event'} ×$pixX) · ${Game.i.pixels} pixels')
                       : t('+1 pixel · ${Game.i.pixels} pixels', '+1 pixel · ${Game.i.pixels} pixels'),
                   style: const TextStyle(color: Color(0xFFFFD166), fontWeight: FontWeight.w900)),
+            ]),
+          ],
+          if (kCarts[res['bonus']] case final d?) ...[
+            const SizedBox(height: 14),
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              CartArt(res['bonus'] as String, width: 34),
+              const SizedBox(width: 10),
+              Flexible(child: Text(t('Cartouche ${d.name} trouvée !', '${d.name} cartridge found!'), style: TextStyle(color: d.color, fontWeight: FontWeight.w900))),
             ]),
           ],
           const SizedBox(height: 24),

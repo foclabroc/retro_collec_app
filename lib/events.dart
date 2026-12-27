@@ -53,6 +53,15 @@ class Events extends ChangeNotifier {
     return n;
   }
 
+  /// Multiplicateur d'un effet en cours (« duel_x », « recycle_x »…), 1 sinon, ×5 au plus comme le serveur
+  double effect(String k) {
+    var m = 1.0;
+    for (final e in list) {
+      if (e['live'] == true && e['kind'] == 'effect' && e['effect'] == k) m = max(m, (e['effect_value'] as num? ?? 2).toDouble());
+    }
+    return m.clamp(1.0, 5.0);
+  }
+
   /// Multiplicateur des épiques / légendaires d'un événement « rare_x » en cours (1 sinon, ×5 au plus comme le serveur)
   double get rareMult {
     var m = 1.0;

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'audio.dart';
+import 'cartouches.dart';
 import 'cards.dart';
 import 'catalog.dart';
 import 'game.dart';
@@ -153,8 +154,8 @@ Future<void> recycleAllDupes(BuildContext context) async {
     builder: (ctx) => AlertDialog(
       title: Text(t('Recycler les doublons', 'Recycle duplicates')),
       content: Text(t(
-        '${g.dupes} doublon(s) → ${g.dupesValue} fragments de full art.\nUn exemplaire de chaque carte et de chaque finition est gardé.\n\nAstuce : les doublons servent aussi pour les échanges.',
-        '${g.dupes} duplicate(s) → ${g.dupesValue} full art fragments.\nOne copy of each card and finish is kept.\n\nTip: duplicates are also useful for trades.',
+        '${g.dupes} doublon(s) → ${g.dupesValue * Carts.i.recycleMult} fragments de full art.\nUn exemplaire de chaque carte et de chaque finition est gardé.\n\nAstuce : les doublons servent aussi pour les échanges.',
+        '${g.dupes} duplicate(s) → ${g.dupesValue * Carts.i.recycleMult} full art fragments.\nOne copy of each card and finish is kept.\n\nTip: duplicates are also useful for trades.',
       )),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('Annuler', 'Cancel'))),
@@ -548,7 +549,7 @@ class _CardDetailPageState extends State<CardDetailPage> {
             Expanded(
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.recycling),
-                label: Text(t('Recycler +${recycleValue(c.rarity, finish)}', 'Recycle +${recycleValue(c.rarity, finish)}')),
+                label: Text(t('Recycler +${recycleValue(c.rarity, finish) * Carts.i.recycleMult}', 'Recycle +${recycleValue(c.rarity, finish) * Carts.i.recycleMult}')),
                 onPressed: busy || !qDupeOf(x, finish) || x[finish] == 0 ? null : () => _recycle(c),
               ),
             ),

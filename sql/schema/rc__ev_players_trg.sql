@@ -8,7 +8,7 @@ declare m int; e public.rc_events;
 begin
   if new.packs > old.packs then
     if new.pixels > old.pixels then
-      m := public.rc__effect('pixels_x2');
+      m := greatest(coalesce(public.rc__effect('pixels_x2'), 1), public.rc__bonus_x(new.device, 'pix'));
       if m is not null and m > 1 then new.pixels := old.pixels + (new.pixels - old.pixels) * m; end if;
     end if;
     for e in select * from public.rc_events where kind = 'goal' and goal = 'packs' and public.rc__ev_live(rc_events) loop

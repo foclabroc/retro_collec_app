@@ -6,6 +6,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'audio.dart';
+import 'cartouches.dart';
 import 'cards.dart';
 import 'duel_msg.dart';
 import 'duel_watch.dart';
@@ -1853,6 +1854,7 @@ class _ResultDialogState extends State<_ResultDialog> with SingleTickerProviderS
 
   int get w => (widget.g['winner'] as num?)?.toInt() ?? -1;
   int get stake => _i(widget.g['stake'], kC4Stake);
+  late final int mult = stake > 0 ? 1 : Carts.i.duelMult; // événement ou cartouche Duels ×2
 
   @override
   void initState() {
@@ -1866,9 +1868,9 @@ class _ResultDialogState extends State<_ResultDialog> with SingleTickerProviderS
     if (w == widget.side && !duelFriendly(widget.g) && !duelTour(widget.g)) {
       _count = Timer.periodic(const Duration(milliseconds: 30), (tm) {
         if (!mounted) return tm.cancel();
-        setState(() => shown = min(shown + 2, duelPrize(stake)));
+        setState(() => shown = min(shown + 2 * mult, duelPrize(stake) * mult));
         if (shown % 10 == 0) RcAudio.sfx('coin');
-        if (shown >= duelPrize(stake)) {
+        if (shown >= duelPrize(stake) * mult) {
           tm.cancel();
           setState(() => pixel = true);
           RcAudio.sfx('powerup');
@@ -1925,7 +1927,7 @@ class _ResultDialogState extends State<_ResultDialog> with SingleTickerProviderS
         : win
             ? (reason == 'timeout' ? t('$opp a été déconnecté · $hMe contre $hOpp', '$opp disconnected · $hMe vs $hOpp') : t('Tu es monté à $hMe, $opp à $hOpp', 'You reached $hMe, $opp $hOpp'))
             : (reason == 'timeout' ? t('Connexion perdue · $hMe contre $hOpp', 'Connection lost · $hMe vs $hOpp') : t('$opp est monté à $hOpp, toi à $hMe', '$opp reached $hOpp, you $hMe'));
-    final gain = duelTour(g) ? '' : duelFriendly(g) ? '0' : win ? '+$shown' : draw ? (stake > 0 ? '+$stake' : '+$kDuelLose') : duelLoseText(stake);
+    final gain = duelTour(g) ? '' : duelFriendly(g) ? '0' : win ? '+$shown' : draw ? (stake > 0 ? '+$stake' : '+${kDuelLose * mult}') : stake > 0 ? duelLoseText(stake) : '+${kDuelLose * mult}';
     return Stack(children: [
       // confettis
       Positioned.fill(

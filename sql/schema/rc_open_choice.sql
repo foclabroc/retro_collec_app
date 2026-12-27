@@ -7,7 +7,7 @@ AS $function$
 declare
   v public.rc_players;
   pd public.rc_pending;
-  price int := public.rc__pack_price(p_kind);
+  price int := public.rc__price_for(p_device, p_kind);
   sp int := public.rc__special_cost(p_kind);
   packs jsonb := '[]'::jsonb; gid bigint; i int; gk text;
 begin
@@ -47,11 +47,19 @@ begin
     raise exception '%', U&'pas assez de pi\00E8ces';
   else
     update public.rc_players set coins = coins - price where device = p_device;
+    if price < public.rc__pack_price(p_kind) then perform public.rc__bonus_use(p_device, 'half'); end if;  -- cartouche moitie prix
   end if;
 
+  -- cartouche chance : paquets avec tirage de rarete seulement, pas usee si un evenement fait aussi bien
+  if public.rc__bonus_x(p_device, 'luck') = 2 and coalesce(public.rc__effect('rare_x'), 1) < 2
+     and coalesce(gk, p_kind) not in ('pokemon', 'cartoon', 'dragonball', 'football', 'onepiece') then
+    perform set_config('rc.luck', '2', true);
+    perform public.rc__bonus_use(p_device, 'luck');
+  end if;
   for i in 1..6 loop
     packs := packs || jsonb_build_array(public.rc__draw_pack(case when p_kind = 'gift' then coalesce(gk, 'gift') else p_kind end, p_sys, v.pity));
   end loop;
+  perform set_config('rc.luck', '', true);
   packs := public.rc__platine_mark(p_device, packs);  -- Platine : 10 % par carte des consoles debloquees
   insert into public.rc_pending (device, kind, sys, packs, gk) values (p_device, p_kind, p_sys, packs, gk);
 

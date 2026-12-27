@@ -1612,6 +1612,7 @@ class _BsResultDialogState extends State<_BsResultDialog> with SingleTickerProvi
 
   bool get win => (widget.g['winner'] as num?)?.toInt() == widget.side;
   int get stake => _i(widget.g['stake'], kC4Stake);
+  late final int mult = stake > 0 ? 1 : Carts.i.duelMult; // événement ou cartouche Duels ×2
 
   @override
   void initState() {
@@ -1622,9 +1623,9 @@ class _BsResultDialogState extends State<_BsResultDialog> with SingleTickerProvi
     if (win && !duelFriendly(widget.g) && !duelTour(widget.g)) {
       _count = Timer.periodic(const Duration(milliseconds: 30), (tm) {
         if (!mounted) return tm.cancel();
-        setState(() => shown = min(shown + 2, duelPrize(stake)));
+        setState(() => shown = min(shown + 2 * mult, duelPrize(stake) * mult));
         if (shown % 10 == 0) RcAudio.sfx('coin');
-        if (shown >= duelPrize(stake)) {
+        if (shown >= duelPrize(stake) * mult) {
           tm.cancel();
           setState(() => pixel = true);
           RcAudio.sfx('powerup');
@@ -1686,7 +1687,7 @@ class _BsResultDialogState extends State<_BsResultDialog> with SingleTickerProvi
                 if (!duelTour(widget.g)) Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   const _Coin(size: 22),
                   const SizedBox(width: 8),
-                  Text(duelFriendly(widget.g) ? '0' : win ? '+$shown' : duelLoseText(stake), style: pixelStyle(size: 18, color: _kGoldHi, shadow: false)),
+                  Text(duelFriendly(widget.g) ? '0' : win ? '+$shown' : stake > 0 ? duelLoseText(stake) : '+${kDuelLose * mult}', style: pixelStyle(size: 18, color: _kGoldHi, shadow: false)),
                   if (win && pixel) ...[const SizedBox(width: 10), Text('+1 ▦', style: pixelStyle(size: 11, color: _kGoldHi, shadow: false))],
                 ]),
                 const SizedBox(height: 8),

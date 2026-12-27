@@ -12,6 +12,9 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('🕹', 'Cartouches bonus : environ 1 paquet sur 30 cache une cartouche en plus des cartes (2 fois plus dans les paquets d\'une console finie à 100 %). Pixels ×2, Moitié prix, Chance ×2, Duels ×2 ou Recyclage ×2 : insère-la dans la console, en haut de l\'onglet Paquets, quand tu veux. Une seule à la fois, et une cartouche éjectée est perdue !',
+      'Bonus cartridges: about 1 pack in 30 hides a cartridge on top of its cards (twice as often in packs of a system completed to 100%). Pixels ×2, Half price, Luck ×2, Duels ×2 or Recycling ×2: insert it in the console, at the top of the Packs tab, whenever you like. One at a time, and an ejected cartridge is lost!'),
+  ('#', 'Aussi depuis la 1.0.65', 'Also since 1.0.65'),
   ('📚', 'Nouveau jeu dans la Salle de jeux : Pile de jaquettes ! Pose tes boîtes de jeux l\'une sur l\'autre, ce qui dépasse est coupé, et monte du magasin jusqu\'à l\'espace. Solo du jour avec lots pour les 3 premiers, et duel en direct',
       'New game in the Game room: Cover Stack! Drop your game boxes on top of each other, anything sticking out is cut off, and climb from the shop to outer space. Daily solo with prizes for the top 3, and live duels'),
   ('#', 'Aussi depuis la 1.0.64', 'Also since 1.0.64'),

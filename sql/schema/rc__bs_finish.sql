@@ -25,9 +25,9 @@ begin
     update public.rc_players set coins = coins + g.stake * 2, pixels = pixels + 1
      where device = case when p_winner = 1 then g.p1 else g.p2 end;
   else
-    update public.rc_players set coins = coins + 150 * m, pixels = pixels + 1
+    update public.rc_players set coins = coins + 150 * greatest(m, public.rc__bonus_x(device, 'duel')), pixels = pixels + 1
      where device = case when p_winner = 1 then g.p1 else g.p2 end;
-    update public.rc_players set coins = coins + 10 * m
+    update public.rc_players set coins = coins + 10 * greatest(m, public.rc__bonus_x(device, 'duel'))
      where device = case when p_winner = 1 then g.p2 else g.p1 end;
   end if;
 end $function$;

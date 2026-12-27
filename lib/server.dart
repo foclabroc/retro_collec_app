@@ -820,6 +820,18 @@ class RcServer {
       _map(await _rpc('rc_market_price', {'p_card': card, 'p_finish': finish}));
 
   /// Notifications : {trades: nb d'échanges reçus en attente, sales: [{id, card, f, price, buyer}]}
+  // ── Cartouches bonus (rc_bonus_*, 27/12) ──
+  static Future<Map<String, dynamic>> bonusStart(String k) async {
+    final d = await deviceId();
+    return _map(await _rpc('rc_bonus_start', {'p_device': d, 'p_k': k, 'p_sig': _sig('$d|bonus|$k')}));
+  }
+
+  /// Éjecte la cartouche active (perdue)
+  static Future<Map<String, dynamic>> bonusEject() async {
+    final d = await deviceId();
+    return _map(await _rpc('rc_bonus_eject', {'p_device': d, 'p_sig': _sig('$d|bonuseject')}));
+  }
+
   static Future<Map<String, dynamic>> notifs() async {
     final d = await deviceId();
     return _map(await _rpc('rc_notifs', {'p_device': d}));

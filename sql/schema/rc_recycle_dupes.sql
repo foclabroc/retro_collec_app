@@ -17,7 +17,7 @@ begin
     gain := gain + public.rc__recycle_value(rec.rarity, rec.finish) * (rec.qty - 1);
     n := n + rec.qty - 1;
   end loop;
-  gain := gain * least(coalesce(public.rc__effect('recycle_x'), 1), 5);
+  gain := gain * least(greatest(coalesce(public.rc__effect('recycle_x'), 1), public.rc__bonus_x(p_device, 'rec')), 5);
   if n > 0 then
     update public.rc_players set fragments = fragments + gain where device = p_device;
     ev := public.rc__bump(p_device, 'recycle', n);
