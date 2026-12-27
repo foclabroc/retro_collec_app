@@ -48,6 +48,8 @@ begin
                where at >= since and kind in ('pokemon', 'cartoon', 'dragonball', 'football', 'onepiece', 'premium', 'star', 'gold') group by device) x)),
     'rj', rc__tops_list((select jsonb_object_agg(device, n) from (select device, max(score) n from rc_rj_best
                where day >= rc__today() - (v_days - 1) group by device) x)),
+    'pl', rc__tops_list((select jsonb_object_agg(device, n) from (select device, max(score) n from rc_pl_best
+               where day >= rc__today() - (v_days - 1) group by device) x)),
     'rn', rc__tops_list((select jsonb_object_agg(device, n) from (select device, max(score) n from rc_rn_best
                where day >= rc__today() - (v_days - 1) group by device) x)));
 end $function$;

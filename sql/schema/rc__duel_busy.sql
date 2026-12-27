@@ -13,5 +13,6 @@ as $function$
       -- partie solo de Rétro Jump / de course en cours (au plus 3 min, si l'appli a été quittée sans finir)
       or exists (select 1 from public.rc_rj_runs r where r.device = p_device and r.ended_at is null
                   and r.started_at > now() - interval '3 minutes')
+      or exists (select 1 from public.rc_pl_runs r where r.device = p_device and r.ended_at is null and r.started_at > now() - interval '3 minutes')
       or exists (select 1 from public.rc_rn_runs r where r.device = p_device and r.ended_at is null
                   and r.started_at > now() - interval '3 minutes') $function$;

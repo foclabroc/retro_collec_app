@@ -22,7 +22,7 @@ final kRnDuel = DuelKind(
   thumb: (g) => const SizedBox(width: 40),
   page: (g) => RnGamePage(initial: g),
   liveOnly: true,
-  header: const RjSoloCard(rn: true),
+  header: const RjSoloCard(game: 'rn'),
 );
 
 /// Case de la Salle de jeux

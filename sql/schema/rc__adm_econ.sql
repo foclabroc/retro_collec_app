@@ -63,7 +63,7 @@ begin
                          from (select g, count(*) c, count(distinct p) pl from (
                                  select 'c4' g, p1 p, move_at from rc_c4 where status = 'done' and coalesce(reason, '') not in ('declined', 'cancelled', 'expired')
                                  union all select 'bs', p1, move_at from rc_bs where status = 'done' and coalesce(reason, '') not in ('declined', 'cancelled', 'expired')
-                                 union all select case when kind = 'run' then 'rn' else 'rj' end, p1, move_at from rc_rj where status = 'done' and coalesce(reason, '') not in ('declined', 'cancelled', 'expired')) x
+                                 union all select case kind when 'run' then 'rn' when 'pile' then 'pl' else 'rj' end, p1, move_at from rc_rj where status = 'done' and coalesce(reason, '') not in ('declined', 'cancelled', 'expired')) x
                                 where move_at >= since group by g) s), '[]'::jsonb),
     'compl', coalesce((select jsonb_agg(jsonb_build_object('sys', sys, 'avg', a, 'full', f) order by a desc)
                          from (select c.sys, round(100.0 * count(o.*) / nullif((select count(*) from rc_cards c2 where c2.sys = c.sys), 0)

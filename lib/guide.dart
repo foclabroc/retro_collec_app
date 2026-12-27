@@ -272,6 +272,8 @@ List<_Section> _sections() {
       _b(t('Regarde les duels en direct des autres (👁) et envoie des réactions.', 'Watch other players\' live duels (👁) and send reactions.')),
       _b(t('🏃 Course de jaquettes : saute (↑) et glisse (↓, reste appuyé pour glisser plus longtemps, ↓ en l\'air pour plonger) pour éviter les obstacles, sans limite de temps, le plus loin gagne. Mêmes obstacles pour tous.',
           '🏃 Cover Run: jump (↑) and slide (↓, hold to slide longer, ↓ in the air to dive) to dodge obstacles, no time limit, farthest wins. Same obstacles for everyone.')),
+      _b(t('📚 Pile de jaquettes : touche l\'écran pour poser la boîte qui glisse, ce qui dépasse est coupé. 3 poses parfaites de suite et la pile s\'élargit. Mêmes vitesses pour tous, la pile la plus haute gagne. Solo du jour et duels avec les mêmes lots et gains que la course.',
+          '📚 Cover Stack: tap to drop the sliding box, anything sticking out is cut off. 3 perfect drops in a row and the pile gets wider. Same speeds for everyone, the tallest pile wins. Daily solo and duels with the same prizes and rewards as Cover Run.')),
       _b(t('Course solo du jour : même parcours pour tous, lots à 500 + 2 pixels / 300 + 1 / 100 pour les 3 meilleures distances (versés le lendemain). En duel : mêmes gains que les autres jeux, avec le fantôme de l\'adversaire.',
           'Daily solo run: same course for everyone, prizes 500 + 2 pixels / 300 + 1 / 100 for the 3 best distances (paid next day). Duels: same rewards as other games, with your opponent\'s ghost.')),
     ]),

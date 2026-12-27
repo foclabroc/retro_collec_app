@@ -26,24 +26,24 @@ String _rjDay(String? d) {
 const _kPlaceIcons = ['🥇', '🥈', '🥉'];
 
 /// Lance une partie solo puis revient avec le classement à jour (null si pas lancée)
-Future<Map<String, dynamic>?> _rjSoloPlay(BuildContext context, {bool rn = false}) async {
+Future<Map<String, dynamic>?> _rjSoloPlay(BuildContext context, {String game = 'rj'}) async {
   Map<String, dynamic> st;
   try {
-    st = rn ? await RcServer.rnSoloStart() : await RcServer.rjSoloStart();
+    st = await RcServer.soloStart(game);
   } catch (e) {
     toast(errText(e));
     return null;
   }
   if (!context.mounted) return null;
-  final r = await Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(builder: (_) => rn ? RnSoloRunPage(start: st) : RjSoloRunPage(start: st)));
+  final r = await Navigator.of(context).push<Map<String, dynamic>>(MaterialPageRoute(builder: (_) => switch (game) { 'rn' => RnSoloRunPage(start: st), 'pl' => PlSoloRunPage(start: st), _ => RjSoloRunPage(start: st) }));
   Game.i.sync();
   return r;
 }
 
 /// Case du salon : mon record du jour, le leader, les lots, Jouer
 class RjSoloCard extends StatefulWidget {
-  final bool rn; // Course de jaquettes
-  const RjSoloCard({super.key, this.rn = false});
+  final String game; // 'rj' (Rétro Jump), 'rn' (Course de jaquettes) ou 'pl' (Pile de jaquettes)
+  const RjSoloCard({super.key, this.game = 'rj'});
   @override
   State<RjSoloCard> createState() => _RjSoloCardState();
 }
@@ -59,7 +59,7 @@ class _RjSoloCardState extends State<RjSoloCard> {
 
   Future<void> _load() async {
     try {
-      final r = widget.rn ? await RcServer.rnSoloBoard() : await RcServer.rjSoloBoard();
+      final r = await RcServer.soloBoard(widget.game);
       if (mounted) setState(() => b = r);
     } catch (_) {}
   }
@@ -75,7 +75,7 @@ class _RjSoloCardState extends State<RjSoloCard> {
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
         onTap: () async {
-          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => RjSoloPage(rn: widget.rn)));
+          await Navigator.of(context).push(MaterialPageRoute(builder: (_) => RjSoloPage(game: widget.game)));
           _load();
         },
         child: Container(
@@ -86,8 +86,8 @@ class _RjSoloCardState extends State<RjSoloCard> {
             gradient: const LinearGradient(colors: [Color(0xFF123A3A), Color(0xFF12184E)], begin: Alignment.topLeft, end: Alignment.bottomRight),
           ),
           child: Row(children: [
-            if (widget.rn)
-              const SizedBox(width: 44, height: 56, child: Center(child: Text('🏃', style: TextStyle(fontSize: 34))))
+            if (widget.game != 'rj')
+              SizedBox(width: 44, height: 56, child: Center(child: Text(widget.game == 'pl' ? '📚' : '🏃', style: const TextStyle(fontSize: 34))))
             else
               const SizedBox(width: 44, height: 56, child: CustomPaint(painter: _RjRocketIcon())),
             const SizedBox(width: 10),
@@ -95,7 +95,9 @@ class _RjSoloCardState extends State<RjSoloCard> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(t('SOLO DU JOUR', 'DAILY SOLO'), style: pixelStyle(size: 10, color: _kRjGreen, shadow: false)),
                 const SizedBox(height: 4),
-                Text(t('Même parcours pour tous aujourd\'hui · les 3 premiers gagnent', 'Same course for everyone today · top 3 win'),
+                Text(widget.game == 'pl'
+                        ? t('Mêmes vitesses pour tous aujourd\'hui · les 3 premiers gagnent', 'Same speeds for everyone today · top 3 win')
+                        : t('Même parcours pour tous aujourd\'hui · les 3 premiers gagnent', 'Same course for everyone today · top 3 win'),
                     style: const TextStyle(fontSize: 12, color: Colors.white70)),
                 if (prizes.length == 3)
                   Text('🥇 ${_rjPrize(prizes[0])}  🥈 ${_rjPrize(prizes[1])}  🥉 ${_rjPrize(prizes[2])}',
@@ -118,7 +120,7 @@ class _RjSoloCardState extends State<RjSoloCard> {
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: _kRjGreen, foregroundColor: const Color(0xFF06281B), visualDensity: VisualDensity.compact),
                 onPressed: () async {
-                  final r = await _rjSoloPlay(context, rn: widget.rn);
+                  final r = await _rjSoloPlay(context, game: widget.game);
                   if (r != null && mounted) setState(() => b = r);
                 },
                 child: Text(t('Jouer', 'Play'), style: const TextStyle(fontWeight: FontWeight.w900)),
@@ -127,7 +129,7 @@ class _RjSoloCardState extends State<RjSoloCard> {
               OutlinedButton(
                 style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact, side: BorderSide(color: _kRjGreen.withOpacity(0.7)), foregroundColor: _kRjGreen),
                 onPressed: () async {
-                  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => RjSoloPage(rn: widget.rn)));
+                  await Navigator.of(context).push(MaterialPageRoute(builder: (_) => RjSoloPage(game: widget.game)));
                   _load();
                 },
                 child: Text(t('🏆 Scores', '🏆 Scores'), style: const TextStyle(fontWeight: FontWeight.w900)),
@@ -155,8 +157,8 @@ class _RjRocketIcon extends CustomPainter {
 
 /// Page du solo : lots, mon record, classement du jour, gagnants d'hier, historique
 class RjSoloPage extends StatefulWidget {
-  final bool rn;
-  const RjSoloPage({super.key, this.rn = false});
+  final String game;
+  const RjSoloPage({super.key, this.game = 'rj'});
   @override
   State<RjSoloPage> createState() => _RjSoloPageState();
 }
@@ -172,7 +174,7 @@ class _RjSoloPageState extends State<RjSoloPage> {
 
   Future<void> _load() async {
     try {
-      final r = widget.rn ? await RcServer.rnSoloBoard() : await RcServer.rjSoloBoard();
+      final r = await RcServer.soloBoard(widget.game);
       if (mounted) setState(() => b = r);
     } catch (e) {
       toast(errText(e));
@@ -215,7 +217,7 @@ class _RjSoloPageState extends State<RjSoloPage> {
           actions: [
             IconButton(
               tooltip: t('Historique des gagnants', 'Winners history'),
-              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RjWinnersPage(rn: widget.rn))),
+              onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RjWinnersPage(game: widget.game))),
               icon: const Icon(Icons.emoji_events_outlined),
             ),
           ],
@@ -234,8 +236,9 @@ class _RjSoloPageState extends State<RjSoloPage> {
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Text(
-                          t('Le même parcours pour tout le monde aujourd\'hui. Joue autant que tu veux : ton meilleur score compte. Demain, les 3 premiers sont récompensés.',
-                              'The same course for everyone today. Play as much as you like: your best score counts. Tomorrow, the top 3 get rewarded.'),
+                          (widget.game == 'pl' ? t('Les mêmes boîtes et les mêmes vitesses pour tout le monde aujourd\'hui. ', 'The same boxes and speeds for everyone today. ') : t('Le même parcours pour tout le monde aujourd\'hui. ', 'The same course for everyone today. ')) +
+                          t('Joue autant que tu veux : ton meilleur score compte. Demain, les 3 premiers sont récompensés.',
+                              'Play as much as you like: your best score counts. Tomorrow, the top 3 get rewarded.'),
                           style: const TextStyle(color: Color(0xFFCFD3FF), fontSize: 12.5, height: 1.4)),
                       const SizedBox(height: 10),
                       if (prizes.length == 3)
@@ -256,7 +259,7 @@ class _RjSoloPageState extends State<RjSoloPage> {
                         FilledButton.icon(
                           style: FilledButton.styleFrom(backgroundColor: _kRjGreen, foregroundColor: const Color(0xFF06281B)),
                           onPressed: () async {
-                            final r = await _rjSoloPlay(context, rn: widget.rn);
+                            final r = await _rjSoloPlay(context, game: widget.game);
                             if (r != null && mounted) setState(() => b = r);
                           },
                           icon: const Icon(Icons.play_arrow_rounded),
@@ -281,7 +284,7 @@ class _RjSoloPageState extends State<RjSoloPage> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
-                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RjWinnersPage(rn: widget.rn))),
+                      onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => RjWinnersPage(game: widget.game))),
                       icon: const Icon(Icons.history),
                       label: Text(t('Historique des gagnants', 'Winners history')),
                     ),
@@ -295,8 +298,8 @@ class _RjSoloPageState extends State<RjSoloPage> {
 
 /// Historique des gagnants (60 derniers jours)
 class RjWinnersPage extends StatefulWidget {
-  final bool rn;
-  const RjWinnersPage({super.key, this.rn = false});
+  final String game;
+  const RjWinnersPage({super.key, this.game = 'rj'});
   @override
   State<RjWinnersPage> createState() => _RjWinnersPageState();
 }
@@ -307,7 +310,7 @@ class _RjWinnersPageState extends State<RjWinnersPage> {
   @override
   void initState() {
     super.initState();
-    (widget.rn ? RcServer.rnSoloWinners() : RcServer.rjSoloWinners()).then((l) {
+    RcServer.soloWinners(widget.game).then((l) {
       if (mounted) setState(() => days = l);
     }).catchError((e) {
       if (mounted) setState(() => days = []);

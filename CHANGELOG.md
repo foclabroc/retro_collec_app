@@ -1,5 +1,11 @@
 # Pixel Trade — Changelog
 
+## v1.0.65
+
+_Version 1.0.65+66. Pas de cadeau de version. Avant l'appli : `sql/2026-12-27_pile_de_jaquettes.sql`._
+
+- 📚 Nouveau jeu « Pile de jaquettes » (en plus de la course) : empilement à un doigt avec les jaquettes de sa collection, solo du jour (500 + 2 pixels / 300 + 1 / 100) et duel en direct (mêmes gains que les autres duels), spectateurs, Actu, Tops, trophée « Sur le podium », outil admin
+
 ## v1.0.64
 
 _Version 1.0.64+65. Pas de SQL ni de cadeau de version._

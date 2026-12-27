@@ -6,8 +6,8 @@ create or replace function public.rc_rj_invite(p_device text, p_pid text, p_sig 
 as $function$
 declare v public.rc_players; o public.rc_players; gid bigint;
 begin
-  if p_kind not in ('jump', 'run') then raise exception 'jeu inconnu'; end if;
-  perform public.rc__check(p_sig, p_device || '|rjinv|' || coalesce(p_pid, '') || case when p_kind = 'run' then '|run' else '' end);
+  if p_kind not in ('jump', 'run', 'pile') then raise exception 'jeu inconnu'; end if;
+  perform public.rc__check(p_sig, p_device || '|rjinv|' || coalesce(p_pid, '') || case when p_kind in ('run', 'pile') then '|' || p_kind else '' end);
   select * into v from public.rc_players where device = p_device;
   select * into o from public.rc_players where pid = p_pid;
   if v.device is null or o.device is null then raise exception 'joueur inconnu'; end if;
@@ -15,7 +15,7 @@ begin
   perform public.rc__not_blocked(p_device);
   if o.blocked then raise exception 'joueur indisponible'; end if;
   if p_kind = 'jump' and not o.rj_ok then raise exception 'joueur à mettre à jour'; end if;
-  if p_kind = 'run' and not public.rc__rn_ok(o.device) then raise exception 'joueur à mettre à jour'; end if;
+  if (p_kind = 'run' and not public.rc__rn_ok(o.device)) or (p_kind = 'pile' and not public.rc__pl_ok(o.device)) then raise exception 'joueur à mettre à jour'; end if;
   if coalesce(o.seen_at < now() - interval '2 minutes', true) then raise exception 'joueur hors ligne'; end if;
   if public.rc__duel_busy(v.device) then raise exception 'tu es déjà en partie'; end if;
   if public.rc__duel_busy(o.device) then raise exception 'joueur déjà en partie'; end if;

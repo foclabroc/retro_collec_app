@@ -21,7 +21,7 @@ begin
   exception when others then null;
   end;
   begin
-    perform public.rc__rn_solo_pay();  -- course solo : 3 premiers de la veille
+    perform public.rc__pl_solo_pay(); perform public.rc__rn_solo_pay();  -- course solo : 3 premiers de la veille
   exception when others then null;
   end;
   select coalesce(jsonb_agg(x order by x->>'created_at'), '[]'::jsonb) into live from (
@@ -48,7 +48,7 @@ begin
                       'l', (select count(*) from public.rc_rj h where h.status = 'done' and h.kind = g.kind and ((h.p1 = o.device and h.winner = 2) or (h.p2 = o.device and h.winner = 1)))))
       from public.rc_rj g join public.rc_players o on o.device = g.p1
      where p_rj and g.p2 = p_device and g.status = 'invite' and g.created_at > now() - interval '2 minutes'
-       and (g.kind = 'jump' or public.rc__rn_ok(p_device))) t;
+       and case g.kind when 'jump' then true when 'pile' then public.rc__pl_ok(p_device) else public.rc__rn_ok(p_device) end) t;
 
   select (select count(*) from public.rc_c4 g where g.p2 = p_device and g.status = 'invite' and g.mode = 'turn' and g.created_at > now() - interval '24 hours')
        + (select count(*) from public.rc_bs g where g.p2 = p_device and g.status = 'invite' and g.mode = 'turn' and g.created_at > now() - interval '24 hours')

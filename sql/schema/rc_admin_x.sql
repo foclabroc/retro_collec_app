@@ -206,8 +206,8 @@ begin
   -- ── duels ──
   when 'duel_end' then
     k := j->>'game'; i := (j->>'id')::bigint; mode := j->>'how';
-    if k not in ('c4', 'bs', 'rj', 'rn') or mode not in ('cancel', 'draw', 'win1', 'win2') then raise exception 'valeurs invalides'; end if;
-    if k = 'rn' then k := 'rj'; end if;
+    if k not in ('c4', 'bs', 'rj', 'rn', 'pl') or mode not in ('cancel', 'draw', 'win1', 'win2') then raise exception 'valeurs invalides'; end if;
+    if k in ('rn', 'pl') then k := 'rj'; end if;
     execute format('select jsonb_build_object(''p1'', p1, ''p2'', p2, ''stake'', coalesce(stake, 0), ''status'', status) from public.rc_%s where id = $1', k)
       into x using i;
     if x is null then raise exception 'partie introuvable'; end if;

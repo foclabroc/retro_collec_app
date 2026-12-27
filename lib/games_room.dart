@@ -55,6 +55,8 @@ class GamesRoomScreenState extends State<GamesRoomScreen> {
             RetroJumpTile(),
             SizedBox(height: 12),
             CoverRunTile(),
+            SizedBox(height: 12),
+            CoverPileTile(),
           ]),
         ),
       ),
@@ -71,7 +73,7 @@ class _LiveGamesButton extends StatelessWidget {
     return ListenableBuilder(
       listenable: LiveGames.i,
       builder: (context, _) {
-        final n = LiveGames.i.others('c4').length + LiveGames.i.others('bs').length + LiveGames.i.others('rj').length + LiveGames.i.others('rn').length;
+        final n = LiveGames.i.others('c4').length + LiveGames.i.others('bs').length + LiveGames.i.others('rj').length + LiveGames.i.others('rn').length + LiveGames.i.others('pl').length;
         return Material(
           color: kPanel,
           borderRadius: BorderRadius.circular(14),
@@ -123,7 +125,7 @@ class LiveGamesPage extends StatelessWidget {
           child: ListenableBuilder(
             listenable: LiveGames.i,
             builder: (context, _) {
-              final empty = LiveGames.i.others('c4').isEmpty && LiveGames.i.others('bs').isEmpty && LiveGames.i.others('rj').isEmpty && LiveGames.i.others('rn').isEmpty;
+              final empty = LiveGames.i.others('c4').isEmpty && LiveGames.i.others('bs').isEmpty && LiveGames.i.others('rj').isEmpty && LiveGames.i.others('rn').isEmpty && LiveGames.i.others('pl').isEmpty;
               return ListView(padding: const EdgeInsets.fromLTRB(16, 12, 16, 24), children: [
                 Text(t('Touche une partie pour la regarder en direct', 'Tap a game to watch it live'),
                     style: const TextStyle(color: Colors.white38, fontSize: 12)),

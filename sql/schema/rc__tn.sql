@@ -29,7 +29,7 @@ AS $function$
                      when 'dbholo' then (select count(distinct o.card)::int from public.rc_owned o join public.rc_cards cc on cc.id = o.card
                                           where o.device = p_dev and o.qty > 0 and cc.saga = 'db' and cc.rarity >= 4)
                      when 'podium' then (select count(*)::int from public.rc_rj_wins w where w.device = p_dev)
-                                      + (select count(*)::int from public.rc_rn_wins w where w.device = p_dev)
+                                      + (select count(*)::int from public.rc_rn_wins w where w.device = p_dev) + (select count(*)::int from public.rc_pl_wins w where w.device = p_dev)
                      when 'platine' then (select count(*)::int from public.rc_milestones m
                                            where m.device = p_dev and m.step = 200)
                      when 'score' then p.score

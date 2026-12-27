@@ -17,6 +17,6 @@ begin
            order by p.seen_at desc)
       from (select * from public.rc_players q
              where q.device <> p_device and q.packs > 0 and q.seen_at > now() - interval '75 seconds'
-               and case when p_kind = 'run' then public.rc__rn_ok(q.device) else q.rj_ok end
+               and case when p_kind = 'run' then public.rc__rn_ok(q.device) when p_kind = 'pile' then public.rc__pl_ok(q.device) else q.rj_ok end
              order by q.seen_at desc limit 50) p), '[]'::jsonb);
 end $function$;

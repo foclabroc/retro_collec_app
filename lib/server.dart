@@ -398,7 +398,30 @@ class RcServer {
     return _map(await _rpc('rc_rn_solo_board', {'p_device': d}));
   }
 
-  static Future<List<Map<String, dynamic>>> rnSoloWinners() async => _list(await _rpc('rc_rn_solo_winners', {'p_days': 60}));
+
+  // ── Pile de jaquettes (27/12) : duel = rc_rj avec kind 'pile', solo = rc_pl_solo_* ──
+  static Future<Map<String, dynamic>> plInvite(String pid, String mode) async {
+    final d = await deviceId();
+    return _map(await _rpc('rc_rj_invite', {'p_device': d, 'p_pid': pid, 'p_kind': 'pile', 'p_sig': _sig('$d|rjinv|$pid|pile')}));
+  }
+
+  /// Solo du jour d'un jeu : 'rj' (Rétro Jump), 'rn' (course) ou 'pl' (pile), mêmes fonctions rc_<jeu>_solo_*
+  static Future<Map<String, dynamic>> soloStart(String game) async {
+    final d = await deviceId();
+    return _map(await _rpc('rc_${game}_solo_start', {'p_device': d, 'p_sig': _sig('$d|${game}sstart')}));
+  }
+
+  static Future<Map<String, dynamic>> soloEnd(String game, int run, int score) async {
+    final d = await deviceId();
+    return _map(await _rpc('rc_${game}_solo_end', {'p_device': d, 'p_run': run, 'p_score': score, 'p_sig': _sig('$d|${game}send|$run|$score')}));
+  }
+
+  static Future<Map<String, dynamic>> soloBoard(String game) async {
+    final d = await deviceId();
+    return _map(await _rpc('rc_${game}_solo_board', {'p_device': d}));
+  }
+
+  static Future<List<Map<String, dynamic>>> soloWinners(String game) async => _list(await _rpc('rc_${game}_solo_winners', {'p_days': 60}));
 
   static Future<Map<String, dynamic>> rjWatch(int id) async => _map(await _rpc('rc_rj_watch', {'p_id': id}));
 
@@ -422,7 +445,6 @@ class RcServer {
   }
 
   /// Historique des gagnants : [{day, list: [{place, pid, name, avatar, score, reward}]}]
-  static Future<List<Map<String, dynamic>>> rjSoloWinners() async => _list(await _rpc('rc_rj_solo_winners', {'p_days': 60}));
 
   // ── Console Wars, bataille navale (rc_bs_*) ────────────────────────────
   static Future<List<Map<String, dynamic>>> bsOnline() async {

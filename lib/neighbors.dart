@@ -564,6 +564,11 @@ class _OnlineRowState extends State<_OnlineRow> {
                 onPressed: () => _challenge(kRnDuel),
                 child: Text('🏃 ${t('Course', 'Cover Run')}', style: const TextStyle(fontWeight: FontWeight.w900)),
               ),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: const Color(0xFFC2376F), foregroundColor: Colors.white, visualDensity: VisualDensity.compact),
+                onPressed: () => _challenge(kPlDuel),
+                child: Text('📚 ${t('Pile', 'Cover Stack')}', style: const TextStyle(fontWeight: FontWeight.w900)),
+              ),
             ]),
           ),
       ]),

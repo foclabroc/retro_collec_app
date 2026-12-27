@@ -363,7 +363,7 @@ const fromLocal = s => s ? new Date(s).toISOString() : null;
 // ═════════════════════════════ LIBELLÉS ═════════════════════════════
 const RAR = ['Commune', 'Peu commune', 'Rare', 'Épique', 'Légendaire'];
 const FIN = ['Normale', 'Brillante', 'Dorée', 'Full art', 'Platine'];
-const GAME = { c4: '🔴 4 en ligne', bs: '🚢 Console Wars', rj: '🚀 Rétro Jump', rn: '🏃 Course de jaquettes' };
+const GAME = { c4: '🔴 4 en ligne', bs: '🚢 Console Wars', rj: '🚀 Rétro Jump', rn: '🏃 Course de jaquettes', pl: '📚 Pile de jaquettes' };
 const PACK = { lot: 'Lot de 5', mixte: 'Mixte', gift: 'Cadeau', free: 'Gratuit', console: 'Console', gold: 'Doré ▦', premium: 'Premium', mystery: 'Mystère', star: 'Étoile ▦', sconsole: 'Console spé. ▦', pokemon: 'Pokémon ▦', cartoon: 'Dessins animés ▦', dragonball: 'Dragon Ball', football: 'Coupe du monde', onepiece: 'One Piece' };
 const PACKC = { lot: '#8a90b4', mixte: '#ffcc33', gift: '#ff7eb6', free: '#3ee08f', console: '#ff9f40', gold: '#ffe680', premium: '#b07cff', mystery: '#3fd0ff', star: '#9ad0ff', sconsole: '#ff5a6e', pokemon: '#ff3d7f', cartoon: '#4fc3f7', dragonball: '#ff8f3a', football: '#4cc36b', onepiece: '#e86a5c' };
 const KIND = { pack: 'Achat de paquets', open: 'Ouverture (pixels)', reward: 'Récompenses (paliers, courrier, événements…)', sell: 'Mise en vente', buy: 'Achats à la Bourse', sold: 'Ventes à la Bourse', duel: 'Duels', lot: 'Lots de 5', gift: 'Cadeau envoyé', quiz: 'Quiz', trade_ok: 'Échange accepté', wheel: 'Roue', week: 'Défis de la semaine', trade_offer: "Proposition d'échange", login: 'Connexion (série)', gamedle: 'Gamedle', recycle: 'Recyclage', unsell: 'Annonce retirée', coins: 'Autres mouvements', gift_in: 'Cadeau reçu', fuse: 'Fusion', trade_no: 'Échange refusé', join: 'Inscription', tour: 'Tournois', craft: 'Fabrication', cab: 'Bornes' };
@@ -1498,7 +1498,7 @@ PAGES.gifts = async el => {
 };
 
 // ── Actu ──
-const FEEDK = { join: '👋 arrive dans le jeu', legend: '🟧 obtient une légendaire', fullart: '✨ obtient une full art', gold: '🟨 obtient une dorée', saga: '📚 obtient une carte de saga', set: '🎮 complète une console', half: '🎮 atteint 50 % d’une console', packs: '📦 paquets', streak: '📅 série de connexion', gift: '🎁 cadeau', sale: '🏦 vente', trade: '🤝 échange', c4: '🔴 4 en ligne', bs: '🚢 Console Wars', rj: '🚀 Rétro Jump', rjdraw: '🚀 Rétro Jump (nul)', rjsolo: '🚀 solo du jour', rn: '🏃 course', rnsolo: '🏃 solo du jour', gamedle: '🧩 Gamedle', tour: '🏆 tournoi', tournew: '🏆 nouveau tournoi' };
+const FEEDK = { join: '👋 arrive dans le jeu', legend: '🟧 obtient une légendaire', fullart: '✨ obtient une full art', gold: '🟨 obtient une dorée', saga: '📚 obtient une carte de saga', set: '🎮 complète une console', half: '🎮 atteint 50 % d’une console', packs: '📦 paquets', streak: '📅 série de connexion', gift: '🎁 cadeau', sale: '🏦 vente', trade: '🤝 échange', c4: '🔴 4 en ligne', bs: '🚢 Console Wars', rj: '🚀 Rétro Jump', rjdraw: '🚀 Rétro Jump (nul)', rjsolo: '🚀 solo du jour', rn: '🏃 course', rnsolo: '🏃 solo du jour', pl: '📚 pile', pldraw: '📚 pile (nul)', plsolo: '📚 solo du jour', gamedle: '🧩 Gamedle', tour: '🏆 tournoi', tournew: '🏆 nouveau tournoi' };
 PAGES.feed = async el => {
   el.innerHTML = loading;
   const [L] = await Promise.all([act(() => X('feed')), catalog().catch(() => {})]);

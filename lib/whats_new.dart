@@ -12,6 +12,9 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('📚', 'Nouveau jeu dans la Salle de jeux : Pile de jaquettes ! Pose tes boîtes de jeux l\'une sur l\'autre, ce qui dépasse est coupé, et monte du magasin jusqu\'à l\'espace. Solo du jour avec lots pour les 3 premiers, et duel en direct',
+      'New game in the Game room: Cover Stack! Drop your game boxes on top of each other, anything sticking out is cut off, and climb from the shop to outer space. Daily solo with prizes for the top 3, and live duels'),
+  ('#', 'Aussi depuis la 1.0.64', 'Also since 1.0.64'),
   ('🛠', 'Un paquet d\'une nouvelle série ouvert avec une ancienne version prévient et propose la mise à jour, au lieu de paraître vide. Prime des consoles agrandies : message plus clair',
       'Opening a pack from a new set with an old version now warns you and offers the update instead of looking empty. Clearer message for the expanded systems bonus'),
   ('#', 'Aussi depuis la 1.0.63', 'Also since 1.0.63'),

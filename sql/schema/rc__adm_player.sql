@@ -95,7 +95,7 @@ begin
                                 count(*) filter (where winner = 0) dr
                            from (select 'c4' g, case when p1 = v.device then 1 else 2 end me, winner from rc_c4 where status = 'done' and v.device in (p1, p2)
                                  union all select 'bs', case when p1 = v.device then 1 else 2 end, winner from rc_bs where status = 'done' and v.device in (p1, p2)
-                                 union all select case when kind = 'run' then 'rn' else 'rj' end, case when p1 = v.device then 1 else 2 end, winner
+                                 union all select case kind when 'run' then 'rn' when 'pile' then 'pl' else 'rj' end, case when p1 = v.device then 1 else 2 end, winner
                                              from rc_rj where status = 'done' and v.device in (p1, p2)) x group by g) s), '[]'::jsonb),
     'tours', jsonb_build_object(
       'played', (select count(*) from rc_tour_players where device = v.device),

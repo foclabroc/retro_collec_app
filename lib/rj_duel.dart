@@ -14,12 +14,15 @@ part of 'connect4.dart';
 
 const _kRjGreen = Color(0xFF69F0AE);
 
+/// Parties de Rétro Jump seulement (rc_rj contient aussi la course et la pile de jaquettes)
+Future<List<Map<String, dynamic>>> _rjJumpList() async => (await RcServer.rjList()).where((g) => (g['kind'] ?? 'jump') == 'jump').toList();
+
 final kRjDuel = DuelKind(
   code: 'rj',
   title: 'RÉTRO JUMP',
   liveSub: 'sans limite de temps · le plus haut gagne',
   turnSub: '',
-  list: RcServer.rjList,
+  list: _rjJumpList,
   online: RcServer.rjOnline,
   top: RcServer.rjTop,
   stats: RcServer.rjStats,
@@ -64,7 +67,7 @@ class _RetroJumpTileState extends State<RetroJumpTile> {
 
   Future<void> _load() async {
     try {
-      final r = await Future.wait([RcServer.rjList(), RcServer.rjOnline()]);
+      final r = await Future.wait([_rjJumpList(), RcServer.rjOnline()]);
       if (!mounted) return;
       setState(() {
         invites = r[0].where((g) => g['status'] == 'invite' && g['side'] == 2).length;

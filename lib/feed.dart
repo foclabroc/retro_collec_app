@@ -72,7 +72,7 @@ class FeedScreenState extends State<FeedScreen> {
   int view = 0;
 
   static String _cat(String kind) => switch (kind) {
-        'c4' || 'c4draw' || 'bs' || 'bsdraw' || 'rj' || 'rjdraw' || 'rjsolo' || 'rn' || 'rndraw' || 'rnsolo' || 'tour' || 'tournew' => 'duel',
+        'c4' || 'c4draw' || 'bs' || 'bsdraw' || 'rj' || 'rjdraw' || 'rjsolo' || 'rn' || 'rndraw' || 'rnsolo' || 'pl' || 'pldraw' || 'plsolo' || 'tour' || 'tournew' => 'duel',
         'trade' || 'gift' => 'trade',
         'join' || 'streak' || 'packs' => 'player',
         _ => 'card',
@@ -303,6 +303,7 @@ class _TopsViewState extends State<TopsView> {
             if (d['trophies'] != null) _board(t('🏅 Paliers de trophées (total)', '🏅 Trophy tiers (total)'), d['trophies'] as List),
             if (d['rj'] != null) _board(t('🚀 Rétro Jump : meilleur solo', '🚀 Rétro Jump: best solo run'), d['rj'] as List),
             if (d['rn'] != null) _board(t('🏃 Course de jaquettes : meilleure course (m)', '🏃 Cover Run: best run (m)'), d['rn'] as List),
+            if (d['pl'] != null) _board(t('📚 Pile de jaquettes : plus haute pile (boîtes)', '📚 Cover Stack: tallest pile (boxes)'), d['pl'] as List),
           ];
     return Column(children: [
       SizedBox(
@@ -439,6 +440,9 @@ class _FeedTile extends StatelessWidget {
       'rn' => (s('$a a couru plus loin que $b à la Course de jaquettes$how', '$a ran farther than $b at Cover Run$how'), const Color(0xFFFFB74D), '🏃', n > 0 ? '+$n 🪙' : null),
       'rnsolo' => (s('$a a gagné la Course de jaquettes solo d\'hier avec **$n m** !', '$a won yesterday\'s solo Cover Run with **$n m**!'), const Color(0xFFFFB74D), '🏃', null),
       'rndraw' => (s('$a et $b ont fait égalité à la Course de jaquettes', '$a and $b tied at Cover Run'), const Color(0xFF99AAAA), '🤝', null),
+      'pl' => (s('$a a fait une pile plus haute que $b à la Pile de jaquettes$how', '$a built a taller pile than $b at Cover Stack$how'), const Color(0xFFFF7EB0), '📚', n > 0 ? '+$n 🪙' : null),
+      'plsolo' => (s('$a a gagné la Pile de jaquettes solo d\'hier avec **$n boîtes** !', '$a won yesterday\'s solo Cover Stack with **$n boxes**!'), const Color(0xFFFF7EB0), '📚', null),
+      'pldraw' => (s('$a et $b ont fait égalité à la Pile de jaquettes', '$a and $b tied at Cover Stack'), const Color(0xFF99AAAA), '🤝', null),
       'rjdraw' => (s('$a et $b ont fait égalité à Rétro Jump', '$a and $b tied at Rétro Jump'), const Color(0xFF99AAAA), '🤝', null),
       'tour' => (
           duo
@@ -473,7 +477,7 @@ class _FeedTile extends StatelessWidget {
     if (what.isEmpty) return const SizedBox.shrink();
 
     final av1 = (e['avatar'] as num? ?? 0).toInt(), av2 = (e['avatar2'] as num? ?? 0).toInt();
-    final loserGrey = kind == 'c4' || kind == 'bs' || kind == 'rj' || kind == 'rn';
+    final loserGrey = kind == 'c4' || kind == 'bs' || kind == 'rj' || kind == 'rn' || kind == 'pl';
     final anyMe = me || me2;
     return Material(
       color: kPanel,
