@@ -113,7 +113,7 @@ Web : https://foclabroc.github.io/retro_collec_app/
 
 ## À faire
 
-   **1.0.66 préparée le 27/12** (version, `_kNews`, CHANGELOG, Guide ; pas de cadeau ; `sql/2026-12-27_cartouches_bonus.sql` testé en base puis annulé, **à lancer avant de pousser**) : cartouches bonus (voir « Cartouches bonus »).
+   **1.0.66 poussée le 27/12 (web + APK, SQL lancé)** (version, `_kNews`, CHANGELOG, Guide ; pas de cadeau ; `sql/2026-12-27_cartouches_bonus.sql` lancé par Claude via l'outil SQL) : cartouches bonus (voir « Cartouches bonus »).
    **1.0.65 poussée le 27/12 (web + APK, SQL lancé)** (version, `_kNews`, CHANGELOG, Guide ; pas de cadeau ; `sql/2026-12-27_pile_de_jaquettes.sql` lancé par Claude via l'outil SQL) : jeu « Pile de jaquettes » (voir `pl_engine.dart` dans la carte des fichiers) ; le salon Rétro Jump ne liste plus les parties de course / pile (`_rjJumpList`). Ne monter `min_version` à une version que si son APK existe (sinon le bouton Installer ouvre GitHub et tous les Android sont bloqués, vu le 27/12).
    **1.0.64 poussée le 27/12 (web)** (version, `_kNews`, CHANGELOG ; pas de SQL ni de cadeau ; APK remplacée par celle de la 1.0.65) : `_tooOld` (`packs.dart`) quand un paquet contient des cartes inconnues de la version installée (page web iOS restée ouverte : booster One Piece vu vide, cartes gagnées) ; texte de la prime des consoles agrandies. **Après une nouvelle série : monter `min_version` tout de suite** (la fenêtre web propose « Recharger »).
    **1.0.63 poussée le 26/12 (web + APK, SQL lancé, images posées)** (version, `_kNews`, CHANGELOG ; pas de cadeau) : curseur « ascenseur » et bouton « Possédées » partout ; série One Piece (`sql/2026-12-26_serie_one_piece.sql`).
