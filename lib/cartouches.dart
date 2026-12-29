@@ -8,6 +8,7 @@ import 'events.dart';
 import 'game.dart';
 import 'layout.dart';
 import 'main.dart';
+import 'notifs.dart';
 import 'retro_theme.dart';
 import 'server.dart';
 
@@ -17,7 +18,8 @@ import 'server.dart';
 //  · Éjecter = perdue. Ni vente ni échange. Tout est calculé par le serveur (rc__bonus_*),
 //    l'état arrive avec rc_notifs (« bonus »).
 //  · CartConsole : en haut de l'onglet Paquets (boutique comprise) ; CartLed : voyant des autres onglets.
-// SQL : sql/2026-12-27_cartouches_bonus.sql. Maquette : artifact « Cartouches bonus ».
+//  · 29/12 : 8 effets de plus et les dorées (« luck3 » : même effet que « luck », plus fort).
+// SQL : sql/2026-12-27_cartouches_bonus.sql, puis 2026-12-29_cartouches_bonus_2.sql. Maquette : artifact « Cartouches bonus ».
 // ═══════════════════════════════════════════════════════════════════════════
 
 class CartDef {
@@ -29,7 +31,7 @@ class CartDef {
   String get desc => t(descFr, descEn);
 
   /// « 24 h », « 10 paquets », « 10 paquets, dans les 15 h »
-  String get time => [
+  String get time => hours == null && packs == null ? t('tout de suite', 'right away') : [
         if (packs != null) t('$packs paquets', '$packs packs'),
         if (hours != null) packs != null ? t('dans les $hours h', 'within $hours h') : '$hours h',
       ].join(', ');
@@ -42,7 +44,26 @@ const kCarts = <String, CartDef>{
   'luck': CartDef('Chance ×2', 'Luck ×2', 'x2', 'Épiques et légendaires 2 fois plus fréquentes (hors boosters de séries)', 'Epics and legendaries twice as frequent (not in set boosters)', Color(0xFF6FE07A), packs: 10),
   'duel': CartDef('Duels ×2', 'Duels ×2', 'x2', 'Pièces de duel doublées', 'Duel coins doubled', Color(0xFFFF7A6B), hours: 24),
   'rec': CartDef('Recyclage ×2', 'Recycling ×2', 'x2', 'Fragments doublés quand tu recycles', 'Double fragments when you recycle', Color(0xFFC79BFF), hours: 1),
+  'holo': CartDef('Brillance ×3', 'Shine ×3', 'x3', 'Cartes brillantes et dorées 3 fois plus fréquentes (hors boosters de séries)', 'Holo and gold cards 3 times as frequent (not in set boosters)', Color(0xFFFFE066), packs: 10),
+  'saga': CartDef('Aimant à sagas', 'Saga magnet', 'x3', 'Cartes de saga 3 fois plus fréquentes (hors boosters de séries)', 'Saga cards 3 times as frequent (not in set boosters)', Color(0xFFFF8AC4), packs: 10),
+  'free': CartDef('Turbo gratuit', 'Free turbo', '3h', 'Un paquet gratuit toutes les 3 heures', 'A free pack every 3 hours', Color(0xFF45E0B8), hours: 24),
+  'six': CartDef('Carte en plus', 'Extra card', '+1', 'Une carte de plus dans chaque paquet', 'One more card in every pack', Color(0xFF8FB4FF), packs: 5),
+  'miss': CartDef('Anti-doublon', 'No duplicates', 'NEW', 'Au moins une carte qui te manque dans chaque paquet console', 'At least one card you are missing in every system pack', Color(0xFFB6F05A), packs: 5),
+  'xray': CartDef('Rayons X', 'X-ray', 'X', 'Tu vois la meilleure rareté cachée dans chacun des 6 boosters avant de choisir (hors cadeaux)', 'See the best rarity hidden in each of the 6 boosters before picking (not gifts)', Color(0xFF5CF2F2), packs: 3),
+  'plat': CartDef('Aimant Platine', 'Platinum magnet', '25%', '25 % de Platine par carte au lieu de 10 %, dans les paquets d\'une console finie à 100 %', '25% Platinum per card instead of 10%, in packs of a system completed to 100%', Color(0xFFD5DEEE), packs: 10),
+  'party': CartDef('Tournée générale', 'Round for everyone', 'ALL', 'Un paquet mixte offert à tous les joueurs en ligne, toi compris, avec ton nom dans l\'Actu', 'A mixed pack for every online player, you included, with your name in the News', Color(0xFFFF9D5C)),
+  // Dorées : mêmes effets, plus forts
+  'pix3': CartDef('Pixels ×3', 'Pixels ×3', 'x3', '3 pixels par paquet ouvert au lieu d\'1', '3 pixels per opened pack instead of 1', _kGoldCart, hours: 24),
+  'half3': CartDef('Prix cassés', 'Rock-bottom prices', '-75%', 'Paquets payés en pièces à -75 % (hors lot de 5)', 'Coin packs at -75% (not the bundle of 5)', _kGoldCart, hours: 15, packs: 10),
+  'luck3': CartDef('Chance ×3', 'Luck ×3', 'x3', 'Épiques et légendaires 3 fois plus fréquentes (hors boosters de séries)', 'Epics and legendaries 3 times as frequent (not in set boosters)', _kGoldCart, packs: 10),
+  'duel3': CartDef('Duels ×3', 'Duels ×3', 'x3', 'Pièces de duel triplées', 'Duel coins tripled', _kGoldCart, hours: 24),
+  'rec3': CartDef('Recyclage ×3', 'Recycling ×3', 'x3', 'Fragments triplés quand tu recycles', 'Triple fragments when you recycle', _kGoldCart, hours: 1),
 };
+
+const _kGoldCart = Color(0xFFFFD24A);
+
+/// Cartouche dorée (« luck3 »)
+bool goldCart(String? k) => k != null && k.endsWith('3');
 
 class Carts extends ChangeNotifier {
   Carts._();
@@ -57,6 +78,9 @@ class Carts extends ChangeNotifier {
 
   int get total => inv.values.fold(0, (a, b) => a + b);
   bool on(String k) => act == k && (end == null || end!.isAfter(DateTime.now())) && (packs == null || packs! > 0);
+
+  /// 1 = rien, 2 = cartouche [k] active, 3 = sa version dorée
+  int mult(String k) => on(k) ? 2 : (on('${k}3') ? 3 : 1);
 
   void apply(dynamic m) {
     if (m is! Map) return;
@@ -76,15 +100,21 @@ class Carts extends ChangeNotifier {
     if (end != null) {
       _off = Timer(end!.difference(DateTime.now()) + const Duration(seconds: 1), () => apply({'inv': inv, 'act': null}));
     }
-    setHalfPrice(on('half'));
+    setCartPrice(const {2: 50, 3: 75}[mult('half')] ?? 0);
+    freePackHours = on('free') ? 3 : 6;
     notifyListeners();
   }
 
   bool _ejecting = false;
 
-  Future<void> start(String k) async {
-    apply(await RcServer.bonusStart(k));
+  /// Renvoie le nombre de joueurs servis pour la Tournée générale
+  Future<int> start(String k) async {
+    final r = await RcServer.bonusStart(k);
+    apply(r);
     RcAudio.sfx('powerup');
+    if (k == 'free') Game.i.sync(); // heure du prochain paquet gratuit
+    if (k == 'party') Notifs.i.refresh(); // mon propre cadeau
+    return (r['party'] as num?)?.toInt() ?? 0;
   }
 
   Future<void> eject() async {
@@ -120,9 +150,9 @@ class Carts extends ChangeNotifier {
   }
 
   // multiplicateurs affichés : le plus fort entre l'événement en cours et la cartouche (comme le serveur)
-  int get duelMult => max(Events.i.effect('duel_x').toInt(), on('duel') ? 2 : 1);
-  int get recycleMult => max(Events.i.effect('recycle_x').toInt(), on('rec') ? 2 : 1);
-  double get rareMult => max(Events.i.rareMult, on('luck') ? 2.0 : 1.0);
+  int get duelMult => max(Events.i.effect('duel_x').toInt(), mult('duel'));
+  int get recycleMult => max(Events.i.effect('recycle_x').toInt(), mult('rec'));
+  double get rareMult => max(Events.i.rareMult, mult('luck').toDouble());
 }
 
 // ─── Dessin ────────────────────────────────────────────────────────────────
@@ -153,9 +183,10 @@ class _CartPainter extends CustomPainter {
     final p = Paint();
     void rr(double x, double y, double w, double h, double r, Color col) => c.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r)), p..color = col);
     rr(20, 180, 150, 36, 6, const Color(0xFF2C304A));
-    rr(4, 0, 182, 186, 10, const Color(0xFF3B4060));
-    c.drawRect(const Rect.fromLTWH(4, 150, 182, 36), p..color = const Color(0xFF2C304A));
-    c.drawRRect(RRect.fromRectAndCorners(const Rect.fromLTWH(4, 0, 182, 14), topLeft: const Radius.circular(10), topRight: const Radius.circular(10)), p..color = const Color(0xFF5A618C));
+    final gold = goldCart(k) && !grey; // coque dorée
+    rr(4, 0, 182, 186, 10, gold ? const Color(0xFFC48A1C) : const Color(0xFF3B4060));
+    c.drawRect(const Rect.fromLTWH(4, 150, 182, 36), p..color = gold ? const Color(0xFF8F5F0E) : const Color(0xFF2C304A));
+    c.drawRRect(RRect.fromRectAndCorners(const Rect.fromLTWH(4, 0, 182, 14), topLeft: const Radius.circular(10), topRight: const Radius.circular(10)), p..color = gold ? const Color(0xFFFFE28A) : const Color(0xFF5A618C));
     rr(12, 22, 7, 120, 3, const Color(0xFF23273D));
     rr(171, 22, 7, 120, 3, const Color(0xFF23273D));
     for (var i = 0; i < 9; i++) {
@@ -182,9 +213,9 @@ class _CartPainter extends CustomPainter {
     c.save();
     c.translate(62, 57);
     c.scale(1.15);
-    _icon(c, k!);
+    _icon(c, goldCart(k) ? k!.substring(0, k!.length - 1) : k!);
     c.restore();
-    _text(c, d.big, const Offset(155, 137), d.big.length > 2 ? 20 : 30, col, 1);
+    _text(c, d.big, const Offset(155, 137), d.big.length > 2 ? 20 : (d.big.length > 1 ? 30 : 34), col, 1);
   }
 
   static void _text(Canvas c, String s, Offset at, double size, Color col, double align) {
@@ -234,6 +265,56 @@ class _CartPainter extends CustomPainter {
         c.drawArc(r, -0.34, 2.3, false, s(7));
         c.drawPath(Path()..addPolygon(const [Offset(4, -25), Offset(22, -20), Offset(10, -6)], true), f);
         c.drawPath(Path()..addPolygon(const [Offset(-4, 25), Offset(-22, 20), Offset(-10, 6)], true), f);
+      case 'holo':
+        Path star(double r, Offset o) => Path()
+          ..moveTo(o.dx, o.dy - r)
+          ..quadraticBezierTo(o.dx, o.dy, o.dx + r, o.dy)
+          ..quadraticBezierTo(o.dx, o.dy, o.dx, o.dy + r)
+          ..quadraticBezierTo(o.dx, o.dy, o.dx - r, o.dy)
+          ..quadraticBezierTo(o.dx, o.dy, o.dx, o.dy - r);
+        c.drawPath(star(24, const Offset(-3, 3)), f);
+        c.drawPath(star(11, const Offset(17, -16)), f);
+      case 'saga': // aimant
+        c.drawArc(const Rect.fromLTWH(-17, -9, 34, 34), 0, pi, false, s(10)..strokeCap = StrokeCap.butt);
+        c.drawRect(const Rect.fromLTWH(-22, -10, 10, 19), f);
+        c.drawRect(const Rect.fromLTWH(12, -10, 10, 19), f);
+        c.drawRect(const Rect.fromLTWH(-22, -22, 10, 9), Paint()..color = Colors.white);
+        c.drawRect(const Rect.fromLTWH(12, -22, 10, 9), Paint()..color = Colors.white);
+      case 'plat': // gemme
+        c.drawPath(Path()..addPolygon(const [Offset(-13, -20), Offset(13, -20), Offset(24, -6), Offset(0, 23), Offset(-24, -6)], true), f);
+        c.drawPath(Path()..addPolygon(const [Offset(-9, -15), Offset(3, -15), Offset(-6, -7), Offset(-16, -7)], true), Paint()..color = Colors.white);
+      case 'free': // chronomètre
+        c.drawCircle(const Offset(0, 4), 18, s(6));
+        c.drawRect(const Rect.fromLTWH(-6, -26, 12, 7), f);
+        c.drawLine(const Offset(0, 4), const Offset(0, -6), s(5));
+        c.drawLine(const Offset(0, 4), const Offset(7, 8), s(5));
+      case 'six': // cartes + 1
+        c.save();
+        c.rotate(-0.25);
+        c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-22, -20, 26, 38), const Radius.circular(4)), s(4));
+        c.restore();
+        c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-6, -18, 28, 40), const Radius.circular(4)), f);
+        c.drawLine(const Offset(8, -6), const Offset(8, 10), s(4.5)..color = Colors.white);
+        c.drawLine(const Offset(0, 2), const Offset(16, 2), s(4.5)..color = Colors.white);
+      case 'miss': // deux cartes, une barrée
+        c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(-24, -14, 20, 30), const Radius.circular(3)), s(4));
+        c.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(4, -14, 20, 30), const Radius.circular(3)), f);
+        c.drawLine(const Offset(-27, 21), const Offset(-1, -19), s(5));
+      case 'xray': // oeil
+        c.drawPath(
+            Path()
+              ..moveTo(-26, 0)
+              ..quadraticBezierTo(0, -28, 26, 0)
+              ..quadraticBezierTo(0, 28, -26, 0),
+            f);
+        c.drawCircle(Offset.zero, 9, Paint()..color = Colors.white);
+        c.drawCircle(Offset.zero, 4.5, f);
+      case 'party': // cadeau
+        c.drawRect(const Rect.fromLTWH(-20, -4, 40, 26), f);
+        c.drawRect(const Rect.fromLTWH(-24, -13, 48, 10), f);
+        c.drawRect(const Rect.fromLTWH(-3, -13, 6, 35), Paint()..color = Colors.white);
+        c.drawOval(const Rect.fromLTWH(-17, -25, 16, 11), s(4));
+        c.drawOval(const Rect.fromLTWH(1, -25, 16, 11), s(4));
     }
   }
 
@@ -433,17 +514,22 @@ Future<bool> insertCart(BuildContext context, String k) async {
       content: Column(mainAxisSize: MainAxisSize.min, children: [
         CartArt(k, width: 100),
         const SizedBox(height: 14),
-        Text(t('${d.desc}.\nDurée : ${d.time}. Le bonus démarre tout de suite et ne se met pas en pause.', '${d.desc}.\nLasts: ${d.time}. The bonus starts right away and cannot be paused.'), textAlign: TextAlign.center),
+        Text(
+            k == 'party'
+                ? t('${d.desc}.\nElle sert une fois, tout de suite, sans prendre la fente.', '${d.desc}.\nUsed once, right away, without taking the slot.')
+                : t('${d.desc}.\nDurée : ${d.time}. Le bonus démarre tout de suite et ne se met pas en pause.', '${d.desc}.\nLasts: ${d.time}. The bonus starts right away and cannot be paused.'),
+            textAlign: TextAlign.center),
       ]),
       actions: [
         TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('Plus tard', 'Later'))),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('Insérer', 'Insert'), style: const TextStyle(fontWeight: FontWeight.w900))),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(k == 'party' ? t('Offrir', 'Treat them') : t('Insérer', 'Insert'), style: const TextStyle(fontWeight: FontWeight.w900))),
       ],
     ),
   );
   if (ok != true) return false;
   try {
-    await Carts.i.start(k);
+    final n = await Carts.i.start(k);
+    if (k == 'party') toast(t('🎉 Tournée générale : $n paquet${n > 1 ? 's' : ''} offert${n > 1 ? 's' : ''} !', '🎉 Round for everyone: $n pack${n > 1 ? 's' : ''} given!'), color: const Color(0xFF3C3489));
     return true;
   } catch (e) {
     toast(errText(e));
@@ -488,7 +574,12 @@ class _CartPageState extends State<CartPage> {
                 const SizedBox(height: 12),
                 LayoutBuilder(builder: (context, box) {
                   final w = (box.maxWidth - 10 * ((box.maxWidth >= 520 ? 3 : 2) - 1)) / (box.maxWidth >= 520 ? 3 : 2);
-                  return Wrap(spacing: 10, runSpacing: 10, children: [for (final e in kCarts.entries) SizedBox(width: w, height: 264, child: _slot(e.key, e.value))]);
+                  return Wrap(spacing: 10, runSpacing: 10, children: [for (final e in [
+                    // celles que j'ai (ou qui tourne) d'abord
+                    ...kCarts.entries.where((e) => (c.inv[e.key] ?? 0) > 0 || c.act == e.key),
+                    ...kCarts.entries.where((e) => (c.inv[e.key] ?? 0) == 0 && c.act != e.key),
+                  ])
+                    SizedBox(width: w, height: 280, child: _slot(e.key, e.value))]);
                 }),
               ]);
             },
@@ -508,22 +599,22 @@ class _CartPageState extends State<CartPage> {
           SizedBox(width: 30, height: 80, child: Text('×$n', textAlign: TextAlign.right, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: n > 0 ? Colors.white : Colors.white38))),
         ]),
         const SizedBox(height: 6),
-        Text(d.name, style: TextStyle(fontWeight: FontWeight.w900, color: n > 0 || on ? d.color : Colors.white54)),
+        Text(d.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w900, color: n > 0 || on ? d.color : Colors.white54)),
         const SizedBox(height: 2),
         Expanded(child: Text('${d.desc}\n${d.time}', textAlign: TextAlign.center, overflow: TextOverflow.fade, style: const TextStyle(color: Colors.white60, fontSize: 11.5, height: 1.3))),
         SizedBox(
           width: double.infinity,
           child: FilledButton(
             style: FilledButton.styleFrom(backgroundColor: d.color, foregroundColor: const Color(0xFF14172A), padding: const EdgeInsets.symmetric(horizontal: 6)),
-            onPressed: n == 0 || c.act != null || busy ? null : () => _insert(k),
+            onPressed: n == 0 || (c.act != null && k != 'party') || busy ? null : () => _insert(k),
             child: Text(
                 on
                     ? t('En cours', 'Running')
                     : n == 0
                         ? t('Aucune', 'None')
-                        : c.act != null
+                        : c.act != null && k != 'party'
                             ? t('Fente occupée', 'Slot taken')
-                            : t('Insérer', 'Insert'),
+                            : k == 'party' ? t('Offrir', 'Treat them') : t('Insérer', 'Insert'),
                 maxLines: 1,
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5)),
           ),
@@ -614,16 +705,16 @@ class _CartFoundState extends State<_CartFound> with SingleTickerProviderStateMi
                 const SizedBox(height: 18),
                 Wrap(spacing: 10, runSpacing: 8, alignment: WrapAlignment.center, children: [
                   OutlinedButton(onPressed: () => Navigator.of(context).pop(), child: Text(t('Ranger', 'Store'))),
-                  if (Carts.i.act == null)
+                  if (Carts.i.act == null || widget.k == 'party')
                     FilledButton(
                       style: FilledButton.styleFrom(backgroundColor: d.color, foregroundColor: const Color(0xFF14172A)),
                       onPressed: () async {
                         if (await insertCart(context, widget.k) && context.mounted) Navigator.of(context).pop();
                       },
-                      child: Text(t('Activer', 'Use now'), style: const TextStyle(fontWeight: FontWeight.w900)),
+                      child: Text(widget.k == 'party' ? t('Offrir', 'Treat them') : t('Activer', 'Use now'), style: const TextStyle(fontWeight: FontWeight.w900)),
                     ),
                 ]),
-                if (Carts.i.act != null) ...[
+                if (Carts.i.act != null && widget.k != 'party') ...[
                   const SizedBox(height: 10),
                   Text(t('La fente est occupée : elle ira dans Mes cartouches.', 'The slot is taken: it goes to My cartridges.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 12)),
                 ],

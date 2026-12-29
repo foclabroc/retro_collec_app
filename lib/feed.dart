@@ -73,7 +73,7 @@ class FeedScreenState extends State<FeedScreen> {
 
   static String _cat(String kind) => switch (kind) {
         'c4' || 'c4draw' || 'bs' || 'bsdraw' || 'rj' || 'rjdraw' || 'rjsolo' || 'rn' || 'rndraw' || 'rnsolo' || 'pl' || 'pldraw' || 'plsolo' || 'tour' || 'tournew' => 'duel',
-        'trade' || 'gift' => 'trade',
+        'trade' || 'gift' || 'party' => 'trade',
         'join' || 'streak' || 'packs' => 'player',
         _ => 'card',
       };
@@ -469,6 +469,7 @@ class _FeedTile extends StatelessWidget {
         ),
       'sale' => (s('$a a acheté **$title** à $b à la Bourse pour', '$a bought **$title** from $b on the Exchange for'), const Color(0xFFFFB347), '💱', '$n 🪙'),
       'gift' => (s('$a a offert un paquet à $b 🎁', '$a gave $b a pack 🎁'), const Color(0xFFFF6B9A), '🎁', null),
+      'party' => (s('Tournée générale ! $a offre un paquet mixte à **$n joueur${n > 1 ? 's' : ''}** en ligne', 'Round for everyone! $a gave a mixed pack to **$n player${n > 1 ? 's' : ''}** online'), const Color(0xFFFF9D5C), '🎉', null),
       'join' => (s('Bienvenue à $a qui rejoint Pixel Trade ! 👋', 'Welcome $a, who just joined Pixel Trade! 👋'), const Color(0xFF9A7DFF), '👋', null),
       'streak' => (s('$a se connecte depuis **$n jours** d\'affilée 🔥', '$a has logged in **$n days** in a row 🔥'), const Color(0xFFFF8A5B), '🔥', null),
       'packs' => (s('$a a ouvert son **${n}e paquet** 📦', '$a opened their **${n}th pack** 📦'), const Color(0xFF6EA8FF), '📦', null),

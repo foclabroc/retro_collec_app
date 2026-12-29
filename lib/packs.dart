@@ -543,8 +543,8 @@ class _PacksScreenState extends State<PacksScreen> {
                   ]),
                   if (m > 1) ...[
                     const SizedBox(height: 6),
-                    if (Carts.i.on('luck') && Events.i.rareMult < 2)
-                      Text(t('🍀 Cartouche Chance : épiques et légendaires ×2', '🍀 Luck cartridge: epic and legendary ×2'), style: const TextStyle(color: Color(0xFF8BE994), fontSize: 12, fontWeight: FontWeight.w800))
+                    if (Carts.i.mult('luck') > Events.i.rareMult)
+                      Text(t('🍀 Cartouche Chance : épiques et légendaires ×${m.toInt()}', '🍀 Luck cartridge: epic and legendary ×${m.toInt()}'), style: const TextStyle(color: Color(0xFF8BE994), fontSize: 12, fontWeight: FontWeight.w800))
                     else
                     Text(t('🔥 Événement en cours : épiques et légendaires ×${(m == m.roundToDouble() ? '${m.toInt()}' : m.toStringAsFixed(1)).replaceAll('.', ',')}',
                             '🔥 Live event: epic and legendary ×${m == m.roundToDouble() ? '${m.toInt()}' : m.toStringAsFixed(1)}'),
@@ -553,6 +553,11 @@ class _PacksScreenState extends State<PacksScreen> {
                 ]);
               }),
               const SizedBox(height: 8),
+              if (Carts.i.on('holo') || Carts.i.on('saga')) ...[
+                Text(Carts.i.on('holo') ? t('✨ Cartouche Brillance : brillantes et dorées ×3', '✨ Shine cartridge: holo and gold ×3') : t('📚 Cartouche Aimant à sagas : cartes de saga ×3', '📚 Saga magnet cartridge: saga cards ×3'),
+                    style: const TextStyle(color: Color(0xFF8BE994), fontSize: 12, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 4),
+              ],
               Text(t('Finition brillante : ${livePct('holo')} · dorée : ${livePct('gold')} · full art (épiques et légendaires) : ${livePct('fullart')}', 'Holo finish: ${livePct('holo')} · gold: ${livePct('gold')} · full art (epic and legendary): ${livePct('fullart')}'), style: const TextStyle(color: Colors.white54, fontSize: 12)),
               const SizedBox(height: 4),
               Text(t('Cartes spéciales, par carte : saga ${livePct('saga')} · Pokémon ${livePct('pk')} · Dessins animés ${livePct('da')} · Dragon Ball ${livePct('db')} · Coupe du monde ${livePct('wc')} · One Piece ${livePct('op')}',
@@ -1517,6 +1522,7 @@ class _PackOpeningPageState extends State<PackOpeningPage> with TickerProviderSt
           pack: (i, w, h) => _boosterImg(_specialBoosterImg(_art) ?? 'assets/booster_front.webp', w, h, i),
           label: (widget.kind == 'console' || widget.kind == 'sconsole') && widget.sys != null ? ConsoleLogo(widget.sys!, height: 14) : null,
           onChoose: _choose,
+          xray: res['xray'] is List ? [for (final x in res['xray'] as List) ((x['r'] as num).toInt(), (x['f'] as num).toInt())] : null,
         ),
       );
 

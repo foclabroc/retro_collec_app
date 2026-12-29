@@ -1,5 +1,13 @@
 # Pixel Trade — Changelog
 
+## v1.0.67
+
+_Version 1.0.67+68. Pas de cadeau de version. Avant l'appli : `sql/2026-12-29_cartouches_bonus_2.sql`._
+
+- 🕹 8 cartouches bonus de plus : Rayons X (3 paquets), Anti-doublon (5 paquets console), Aimant Platine (25 % au lieu de 10 %, 10 paquets de consoles finies), Brillance ×3, Aimant à sagas ×3 (10 paquets), Carte en plus (5 paquets), Turbo gratuit (3 h au lieu de 6, 24 h), Tournée générale (un paquet mixte à tous les joueurs en ligne, immédiat, Actu)
+- 🌟 Cartouches dorées : Pixels / Chance / Duels / Recyclage ×3, paquets à -75 %
+- Toujours 1 paquet sur 30 ; les cartouches fortes sont plus rares (Tournée générale et dorées : 1 cartouche sur 50 chacune)
+
 ## v1.0.66
 
 _Version 1.0.66+67. Pas de cadeau de version. Avant l'appli : `sql/2026-12-27_cartouches_bonus.sql`._

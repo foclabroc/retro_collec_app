@@ -17,7 +17,7 @@ begin
 
   select * into pd from public.rc_pending where device = p_device;
   if pd.device is not null then
-    return jsonb_build_object('choose', jsonb_array_length(pd.packs), 'kind', pd.kind, 'sys', pd.sys, 'gk', pd.gk, 'resumed', true,
+    return jsonb_build_object('choose', jsonb_array_length(pd.packs), 'kind', pd.kind, 'sys', pd.sys, 'gk', pd.gk, 'resumed', true, 'xray', public.rc__xray(p_device),
                               'coins', v.coins, 'lots', v.lots, 'pixels', v.pixels,
                               'gifts', (select count(*)::int from public.rc_gifts g where g.receiver = p_device and g.opened_at is null));
   end if;
@@ -51,20 +51,18 @@ begin
   end if;
 
   -- cartouche chance : paquets avec tirage de rarete seulement, pas usee si un evenement fait aussi bien
-  if public.rc__bonus_x(p_device, 'luck') = 2 and coalesce(public.rc__effect('rare_x'), 1) < 2
-     and coalesce(gk, p_kind) not in ('pokemon', 'cartoon', 'dragonball', 'football', 'onepiece') then
-    perform set_config('rc.luck', '2', true);
-    perform public.rc__bonus_use(p_device, 'luck');
-  end if;
+  perform public.rc__bonus_pre(p_device, coalesce(gk, p_kind), p_sys);
   for i in 1..6 loop
     packs := packs || jsonb_build_array(public.rc__draw_pack(case when p_kind = 'gift' then coalesce(gk, 'gift') else p_kind end, p_sys, v.pity));
   end loop;
-  perform set_config('rc.luck', '', true);
+  packs := public.rc__bonus_post(p_device, coalesce(gk, p_kind), p_sys, packs);
   packs := public.rc__platine_mark(p_device, packs);  -- Platine : 10 % par carte des consoles debloquees
-  insert into public.rc_pending (device, kind, sys, packs, gk) values (p_device, p_kind, p_sys, packs, gk);
+  insert into public.rc_pending (device, kind, sys, packs, gk, xray)
+  values (p_device, p_kind, p_sys, packs, gk, p_kind <> 'gift' and public.rc__bonus_x(p_device, 'xray') = 2);
+  if p_kind <> 'gift' then perform public.rc__bonus_use(p_device, 'xray'); end if;
 
   select * into v from public.rc_players where device = p_device;
-  return jsonb_build_object('choose', 6, 'kind', p_kind, 'sys', p_sys, 'gk', gk, 'resumed', false,
+  return jsonb_build_object('choose', 6, 'kind', p_kind, 'sys', p_sys, 'gk', gk, 'resumed', false, 'xray', public.rc__xray(p_device),
                             'coins', v.coins, 'lots', v.lots, 'pixels', v.pixels,
                             'gifts', (select count(*)::int from public.rc_gifts g where g.receiver = p_device and g.opened_at is null));
 end $function$;

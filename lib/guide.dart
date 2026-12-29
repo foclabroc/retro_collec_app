@@ -191,7 +191,7 @@ List<_Section> _sections() {
           'The ranking shows players who opened at least one pack and played in the last 7 days.')),
     ]),
     _Section('📦', t('Les paquets', 'Packs'), [
-      _b(t('Paquet gratuit : un toutes les 6 heures.', 'Free pack: one every 6 hours.')),
+      _b(t('Paquet gratuit : un toutes les 6 heures (3 heures avec la cartouche Turbo gratuit).', 'Free pack: one every 6 hours (3 hours with the Free turbo cartridge).')),
       _b(t('Mixte (${_price('mixte')} pièces) : 5 cartes de toutes les consoles.', 'Mixed (${_price('mixte')} coins): 5 cards from every console.')),
       _b(t('Console (${_price('console')} pièces) : 5 cartes de la console de ton choix.', 'Console (${_price('console')} coins): 5 cards from the console you pick.')),
       _b(t('Premium (${_price('premium')} pièces) : 5 cartes, dont la dernière au moins rare (5 % de légendaire, 20 % d\'épique).',
@@ -266,7 +266,9 @@ List<_Section> _sections() {
     _Section('🕹', t('Cartouches bonus', 'Bonus cartridges'), [
       _p(t('Environ 1 paquet sur ${livePctN('bonus')} cache une cartouche en plus de ses cartes, 2 fois plus dans les paquets d\'une console que tu as finie à 100 %. Garde-la autant que tu veux, puis insère-la dans la console en haut de l\'onglet Paquets.',
           'About 1 pack in ${livePctN('bonus')} hides a cartridge on top of its cards, twice as often in packs of a system you completed to 100%. Keep it as long as you like, then insert it in the console at the top of the Packs tab.')),
-      for (final d in kCarts.values) _b('${d.name} : ${d.desc} (${d.time}).'),
+      for (final e in kCarts.entries) if (!goldCart(e.key)) _b('${e.value.name} : ${e.value.desc} (${e.value.time}).'),
+      _b(t('Cartouches dorées, très rares : Pixels, Chance, Duels et Recyclage en ×3, ou paquets à -75 %.', 'Golden cartridges, very rare: Pixels, Luck, Duels and Recycling ×3, or packs at -75%.')),
+      _b(t('Une cartouche comptée en paquets n\'est usée que par les paquets où elle sert.', 'A cartridge counted in packs is only used up by packs it applies to.')),
       _b(t('Une seule cartouche à la fois. Le temps ne se met pas en pause, et une cartouche éjectée est perdue.', 'One cartridge at a time. The timer cannot be paused, and an ejected cartridge is lost.')),
       _b(t('Pas de cumul avec un événement : c\'est le plus fort des deux qui compte. Les cartouches ne se vendent pas et ne s\'échangent pas.', 'No stacking with an event: the stronger one counts. Cartridges cannot be sold or traded.')),
     ]),

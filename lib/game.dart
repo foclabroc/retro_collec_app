@@ -130,20 +130,23 @@ void applyLive(dynamic m) {
 
 const _kPromoKinds = ['mixte', 'console', 'premium', 'mystery', 'dragonball', 'football', 'onepiece', 'lot'];
 final _eventPromo = <String, int>{};
-bool _half = false; // cartouche « Moitié prix » active (Carts)
+int _cut = 0; // cartouche Moitié prix active : 50 %, dorée 75 % (Carts)
+
+/// Heures entre deux paquets gratuits (3 avec la cartouche Turbo gratuit), posé par Carts
+int freePackHours = 6;
 
 /// Prix affichés, même calcul que le serveur (rc__price_for) : la meilleure des deux réductions,
 /// événement ou cartouche ; le lot de 5 n'a pas la cartouche
 void _prices() {
   for (final k in _kPromoKinds) {
     final e = _eventPromo[k] ?? 0;
-    kPackPromo[k] = _half && k != 'lot' && e < 50 ? 50 : e;
+    kPackPromo[k] = k != 'lot' && _cut > e ? _cut : e;
     if (kPackBase.containsKey(k)) kPackPrice[k] = kPackBase[k]! * (100 - kPackPromo[k]!) ~/ 100;
   }
 }
 
-void setHalfPrice(bool on) {
-  _half = on;
+void setCartPrice(int pct) {
+  _cut = pct;
   _prices();
 }
 
@@ -528,7 +531,7 @@ class Game extends ChangeNotifier {
         pixels = (r['pixels'] as num? ?? pixels).toInt();
         if (kind == 'free' && r['resumed'] != true) {
           free = false;
-          freeAt = DateTime.now().add(const Duration(hours: 6));
+          freeAt = DateTime.now().add(Duration(hours: freePackHours));
         }
         notifyListeners();
         return autoPickGift(r);

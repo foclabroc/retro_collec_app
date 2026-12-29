@@ -1500,7 +1500,7 @@ PAGES.gifts = async el => {
 };
 
 // ── Actu ──
-const FEEDK = { join: '👋 arrive dans le jeu', legend: '🟧 obtient une légendaire', fullart: '✨ obtient une full art', gold: '🟨 obtient une dorée', saga: '📚 obtient une carte de saga', set: '🎮 complète une console', half: '🎮 atteint 50 % d’une console', packs: '📦 paquets', streak: '📅 série de connexion', gift: '🎁 cadeau', sale: '🏦 vente', trade: '🤝 échange', c4: '🔴 4 en ligne', bs: '🚢 Console Wars', rj: '🚀 Rétro Jump', rjdraw: '🚀 Rétro Jump (nul)', rjsolo: '🚀 solo du jour', rn: '🏃 course', rnsolo: '🏃 solo du jour', pl: '📚 pile', pldraw: '📚 pile (nul)', plsolo: '📚 solo du jour', gamedle: '🧩 Gamedle', tour: '🏆 tournoi', tournew: '🏆 nouveau tournoi' };
+const FEEDK = { join: '👋 arrive dans le jeu', legend: '🟧 obtient une légendaire', fullart: '✨ obtient une full art', gold: '🟨 obtient une dorée', saga: '📚 obtient une carte de saga', set: '🎮 complète une console', half: '🎮 atteint 50 % d’une console', packs: '📦 paquets', streak: '📅 série de connexion', gift: '🎁 cadeau', sale: '🏦 vente', trade: '🤝 échange', c4: '🔴 4 en ligne', bs: '🚢 Console Wars', rj: '🚀 Rétro Jump', rjdraw: '🚀 Rétro Jump (nul)', rjsolo: '🚀 solo du jour', rn: '🏃 course', rnsolo: '🏃 solo du jour', pl: '📚 pile', pldraw: '📚 pile (nul)', plsolo: '📚 solo du jour', party: '🎉 tournée générale', gamedle: '🧩 Gamedle', tour: '🏆 tournoi', tournew: '🏆 nouveau tournoi' };
 PAGES.feed = async el => {
   el.innerHTML = loading;
   const [L] = await Promise.all([act(() => X('feed')), catalog().catch(() => {})]);

@@ -4,4 +4,4 @@ create or replace function public.rc__bonus_use(p_device text, p_k text)
  security definer
  set search_path to 'public'
 as $function$
-  update public.rc_bonus_act set packs = packs - 1 where device = p_device and k = p_k and packs > 0 $function$;
+  update public.rc_bonus_act set packs = packs - 1 where device = p_device and k in (p_k, p_k || '3') and packs > 0 $function$;

@@ -12,6 +12,11 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('🕹', '8 nouvelles cartouches bonus : Rayons X (vois la meilleure rareté de chaque booster avant de choisir), Anti-doublon, Aimant Platine, Brillance ×3, Aimant à sagas, Carte en plus, Turbo gratuit (un paquet gratuit toutes les 3 h) et Tournée générale (un paquet offert à tous les joueurs en ligne !)',
+      '8 new bonus cartridges: X-ray (see the best rarity in each booster before picking), No duplicates, Platinum magnet, Shine ×3, Saga magnet, Extra card, Free turbo (a free pack every 3 h) and Round for everyone (a pack for every online player!)'),
+  ('🌟', 'Cartouches dorées, très rares : Pixels, Chance, Duels ou Recyclage en ×3, ou paquets à -75 %',
+      'Golden cartridges, very rare: Pixels, Luck, Duels or Recycling ×3, or packs at -75%'),
+  ('#', 'Aussi depuis la 1.0.66', 'Also since 1.0.66'),
   ('🕹', 'Cartouches bonus : environ 1 paquet sur 30 cache une cartouche en plus des cartes (2 fois plus dans les paquets d\'une console finie à 100 %). Pixels ×2, Moitié prix, Chance ×2, Duels ×2 ou Recyclage ×2 : insère-la dans la console, en haut de l\'onglet Paquets, quand tu veux. Une seule à la fois, et une cartouche éjectée est perdue !',
       'Bonus cartridges: about 1 pack in 30 hides a cartridge on top of its cards (twice as often in packs of a system completed to 100%). Pixels ×2, Half price, Luck ×2, Duels ×2 or Recycling ×2: insert it in the console, at the top of the Packs tab, whenever you like. One at a time, and an ejected cartridge is lost!'),
   ('#', 'Aussi depuis la 1.0.65', 'Also since 1.0.65'),

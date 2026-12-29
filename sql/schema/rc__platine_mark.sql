@@ -10,7 +10,7 @@ begin
   for pk in select * from jsonb_array_elements(p_packs) loop
     one := '[]'::jsonb;
     for e in select * from jsonb_array_elements(pk) loop
-      if coalesce((e->>'f')::int, 0) < 3 and random() < 0.10
+      if coalesce((e->>'f')::int, 0) < 3 and random() < coalesce(nullif(current_setting('rc.plat', true), ''), '0.10')::float
          and exists (select 1 from public.rc_cards c where c.id = e->>'c' and c.saga is null and c.sys = any(unl)) then
         e := jsonb_set(e, '{f}', '4'::jsonb);
       end if;

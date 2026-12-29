@@ -68,7 +68,8 @@ class BoosterRing extends StatefulWidget {
   final Widget Function(int i, double w, double h) pack; // image du booster i (déjà colorée)
   final Widget? label; // type de paquet (logo de la console, « Premium »…)
   final Future<void> Function(int i) onChoose;
-  const BoosterRing({super.key, required this.pack, required this.onChoose, this.label});
+  final List<(int, int)>? xray; // cartouche Rayons X : meilleure carte (rareté, finition) de chaque booster
+  const BoosterRing({super.key, required this.pack, required this.onChoose, this.label, this.xray});
   @override
   State<BoosterRing> createState() => _BoosterRingState();
 }
@@ -140,6 +141,31 @@ class _BoosterRingState extends State<BoosterRing> with SingleTickerProviderStat
     if (mounted) setState(() => busy = false);
   }
 
+  /// Étiquette Rayons X sur le booster : couleur et nom de la meilleure carte cachée dedans
+  Widget _xray((int, int) x, double w) {
+    final r = x.$1.clamp(0, 4), f = x.$2;
+    final plat = f == 4;
+    return Center(
+      child: Container(
+        width: w * 0.86,
+        padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: w * 0.06),
+        decoration: BoxDecoration(
+          color: const Color(0xE60B1026),
+          borderRadius: BorderRadius.circular(w * 0.07),
+          border: Border.all(color: plat ? const Color(0xFFD5DEEE) : kRarityColor[r], width: 2),
+          boxShadow: [BoxShadow(color: (plat ? const Color(0xFFD5DEEE) : kRarityColor[r]).withOpacity(0.7), blurRadius: 14)],
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Text(plat ? finishName(4) : rarityName(r), style: TextStyle(color: plat ? Colors.white : kRarityLight[r], fontSize: 16, fontWeight: FontWeight.w900)),
+            if (f > 0 && !plat) Text(finishName(f), style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w800)),
+          ]),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final fi = front;
@@ -180,7 +206,9 @@ class _BoosterRingState extends State<BoosterRing> with SingleTickerProviderStat
                       ]),
                       child: ColorFiltered(
                         colorFilter: ColorFilter.mode(Colors.black.withOpacity(dark.clamp(0.0, 0.6)), BlendMode.srcATop),
-                        child: widget.pack(i, bw * lift, bh * lift),
+                        child: widget.xray == null
+                            ? widget.pack(i, bw * lift, bh * lift)
+                            : Stack(fit: StackFit.expand, children: [widget.pack(i, bw * lift, bh * lift), _xray(widget.xray![i], bw * lift)]),
                       ),
                     ),
                   ),
