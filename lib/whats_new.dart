@@ -12,6 +12,11 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('📱', 'iPhone / iPad : le jeu utilise beaucoup moins de mémoire, pour que Safari arrête de recharger la page pendant les longs défilements (échanges, collection)',
+      'iPhone / iPad: the game uses far less memory, so Safari stops reloading the page during long scrolls (trades, collection)'),
+  ('🤝', 'Un échange en préparation n\'est plus perdu si la page se recharge : le jeu propose de le reprendre, avec tes cartes choisies et ta place dans la liste',
+      'A trade you are preparing is no longer lost if the page reloads: the game offers to resume it, with your picked cards and your place in the list'),
+  ('#', 'Aussi depuis la 1.0.67', 'Also since 1.0.67'),
   ('🕹', '8 nouvelles cartouches bonus : Rayons X (vois la meilleure rareté de chaque booster avant de choisir), Anti-doublon, Aimant Platine, Brillance ×3, Aimant à sagas, Carte en plus, Turbo gratuit (un paquet gratuit toutes les 3 h) et Tournée générale (un paquet offert à tous les joueurs en ligne !)',
       '8 new bonus cartridges: X-ray (see the best rarity in each booster before picking), No duplicates, Platinum magnet, Shine ×3, Saga magnet, Extra card, Free turbo (a free pack every 3 h) and Round for everyone (a pack for every online player!)'),
   ('🌟', 'Cartouches dorées, très rares : Pixels, Chance, Duels ou Recyclage en ×3, ou paquets à -75 %',

@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'album.dart';
 import 'audio.dart';
@@ -338,12 +342,58 @@ class _PlayerPickerPageState extends State<PlayerPickerPage> {
 }
 
 // ─── Composition d'un échange ─────────────────────────────────────────────
+
+/// Échange en préparation, gardé sur l'appareil : si la page web est rechargée (Safari iOS) ou l'appli
+/// fermée, on propose de le reprendre au même endroit. Effacé quand on quitte la page ou qu'on envoie.
+class TradeDraft {
+  static const _key = 'rc_trade_draft';
+  static const _keep = Duration(hours: 1);
+
+  static Future<void> save(Map<String, dynamic> m) async =>
+      (await SharedPreferences.getInstance()).setString(_key, jsonEncode({...m, 'at': DateTime.now().millisecondsSinceEpoch}));
+
+  static Future<void> clear() async => (await SharedPreferences.getInstance()).remove(_key);
+
+  static Future<Map<String, dynamic>?> _read() async {
+    try {
+      final s = (await SharedPreferences.getInstance()).getString(_key);
+      if (s == null) return null;
+      final m = jsonDecode(s) as Map<String, dynamic>;
+      if (DateTime.now().millisecondsSinceEpoch - (m['at'] as int) < _keep.inMilliseconds) return m;
+    } catch (_) {}
+    await clear();
+    return null;
+  }
+
+  /// À l'ouverture de l'appli : « Reprendre l'échange avec X ? »
+  static Future<void> maybeResume(BuildContext context) async {
+    final m = await _read();
+    if (m == null || !context.mounted) return;
+    final name = m['name'] as String? ?? '?';
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(t('Reprendre l\'échange ?', 'Resume the trade?')),
+        content: Text(t('Tu préparais un échange avec $name. Tes cartes choisies et ta place dans la liste sont gardées.',
+            'You were preparing a trade with $name. Your picked cards and your place in the list were kept.')),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(t('Non', 'No'))),
+          ElevatedButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t('Reprendre', 'Resume'))),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return clear();
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => TradeBuilderPage(pid: m['pid'] as String, name: name, draft: m)));
+  }
+}
+
 class TradeBuilderPage extends StatefulWidget {
   final String pid, name;
   final String? wantCard; // carte demandée d'avance (depuis le profil)
   final String? giveCard; // carte proposée d'avance (depuis le profil)
   final List<String> wantCards; // plusieurs cartes demandées d'avance (cartes manquantes, 5 max)
-  const TradeBuilderPage({super.key, required this.pid, required this.name, this.wantCard, this.giveCard, this.wantCards = const []});
+  final Map<String, dynamic>? draft; // échange repris (TradeDraft)
+  const TradeBuilderPage({super.key, required this.pid, required this.name, this.wantCard, this.giveCard, this.wantCards = const [], this.draft});
   @override
   State<TradeBuilderPage> createState() => _TradeBuilderPageState();
 }
@@ -356,13 +406,61 @@ class _TradeBuilderPageState extends State<TradeBuilderPage> with SingleTickerPr
   String sys = '';
   bool onlyMissing = true, onlyDupes = false, onlyNew = true, sending = false; // onlyNew : seulement les cartes que l'autre n'a pas
 
+  // place dans les deux listes (cartes de l'autre, les miennes)
+  final _pos = [0.0, 0.0];
+  late final _scroll = [for (var i = 0; i < 2; i++) ScrollController(initialScrollOffset: _pos[i])..addListener(() => _moved(i))];
+  Timer? _saveT;
+  bool _left = false;
+
+  void _moved(int i) {
+    if (!_scroll[i].hasClients) return;
+    _pos[i] = _scroll[i].offset;
+    _later();
+  }
+
+  /// Brouillon enregistré au plus deux fois par seconde
+  void _later() => _saveT ??= Timer(const Duration(milliseconds: 500), () {
+        _saveT = null;
+        if (_left || theirs == null) return;
+        TradeDraft.save({
+          'pid': widget.pid, 'name': widget.name, 'want': itemsToString(want), 'give': itemsToString(give),
+          'sys': sys, 'f': [onlyMissing, onlyDupes, onlyNew], 'pos': _pos, 'tab': tabs.index, //
+        });
+      });
+
+  void _restore(Map<String, dynamic> d) {
+    for (final (l, k, own) in [(want, 'want', theirs!), (give, 'give', Game.i.owned)]) {
+      for (final (c, f) in parseItems(d[k] as String? ?? '')) {
+        final q = own[c]; // carte partie entre-temps : oubliée
+        if (Catalog.cards[c] != null && q != null && f < q.length && _count(l, c, f) < q[f]) l.add((c, f));
+      }
+    }
+    final s = d['sys'] as String? ?? '';
+    if (s.isEmpty || Catalog.system(s) != null) sys = s;
+    if (d['f'] case [final bool a, final bool b, final bool c]) {
+      onlyMissing = a;
+      onlyDupes = b;
+      onlyNew = c;
+    }
+    if (d['pos'] case [final num a, final num b]) _pos.setAll(0, [a.toDouble(), b.toDouble()]);
+    tabs.index = d['tab'] == 1 ? 1 : 0;
+  }
+
+  @override
+  void setState(VoidCallback fn) {
+    super.setState(fn);
+    _later();
+  }
+
   @override
   void initState() {
     super.initState();
+    tabs.addListener(_later);
     RcServer.profile(widget.pid).then((p) {
       if (!mounted) return;
       setState(() {
         theirs = parseOwned(p?['owned']);
+        if (widget.draft case final d?) return _restore(d);
         for (final wc in [if (widget.wantCard != null) widget.wantCard!, ...widget.wantCards]) {
           if (want.length >= 5 || want.any((x) => x.$1 == wc)) continue;
           final q = theirs![wc];
@@ -385,6 +483,12 @@ class _TradeBuilderPageState extends State<TradeBuilderPage> with SingleTickerPr
 
   @override
   void dispose() {
+    _left = true;
+    _saveT?.cancel();
+    TradeDraft.clear();
+    for (final c in _scroll) {
+      c.dispose();
+    }
     tabs.dispose();
     super.dispose();
   }
@@ -546,6 +650,7 @@ class _TradeBuilderPageState extends State<TradeBuilderPage> with SingleTickerPr
       );
     }
     return GridView.builder(
+      controller: _scroll[mine ? 1 : 0],
       padding: const EdgeInsets.all(10),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, childAspectRatio: 5 / 7.6, crossAxisSpacing: 6, mainAxisSpacing: 6),
       itemCount: items.length,

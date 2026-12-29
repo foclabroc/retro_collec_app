@@ -1,5 +1,12 @@
 # Pixel Trade — Changelog
 
+## v1.0.68
+
+_Version 1.0.68+69. Pas de SQL ni de cadeau de version._
+
+- 📱 Web : 10 images chargées à la fois sur Safari (16 ailleurs), cartes déjà sorties de l'écran abandonnées, cache d'images limité à 32 Mo sur Safari, fond « Mur de cartes » décodé en petit (page rechargée par iOS pendant les longs défilements)
+- 🤝 Échange en préparation gardé 1 h sur l'appareil et proposé à la reprise après un rechargement
+
 ## v1.0.67
 
 _Version 1.0.67+68. Pas de cadeau de version. Avant l'appli : `sql/2026-12-29_cartouches_bonus_2.sql`._

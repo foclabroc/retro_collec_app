@@ -1,9 +1,10 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show SynchronousFuture, consolidateHttpClientResponseBytes, kIsWeb;
+import 'package:flutter/foundation.dart' show SynchronousFuture, TargetPlatform, consolidateHttpClientResponseBytes, defaultTargetPlatform, kIsWeb;
 import 'package:flutter/painting.dart';
 
 import 'package:archive/archive.dart';
@@ -717,10 +718,21 @@ class CachedWebImage extends ImageProvider<CachedWebImage> {
   Future<CachedWebImage> obtainKey(ImageConfiguration configuration) => SynchronousFuture<CachedWebImage>(this);
 
   @override
-  ImageStreamCompleter loadImage(CachedWebImage key, ImageDecoderCallback decode) =>
-      MultiFrameImageStreamCompleter(codec: _load(decode), scale: 1, debugLabel: url);
+  ImageStreamCompleter loadImage(CachedWebImage key, ImageDecoderCallback decode) {
+    final job = _WebJob();
+    return _CountedCompleter(job, codec: _load(decode, job), scale: 1, debugLabel: url);
+  }
 
-  Future<ui.Codec> _load(ImageDecoderCallback decode) async {
+  Future<ui.Codec> _load(ImageDecoderCallback decode, _WebJob job) async {
+    await _WebQueue.enter(job); // défilement rapide : lève une erreur si la carte n'est plus à l'écran
+    try {
+      return await _fetch(decode).timeout(const Duration(seconds: 30)); // une image bloquée ne garde pas sa place
+    } finally {
+      _WebQueue.leave();
+    }
+  }
+
+  Future<ui.Codec> _fetch(ImageDecoderCallback decode) async {
     var bytes = await webCachedBytes(url);
     if (bytes == null) {
       final r = await http.get(Uri.parse(url));
@@ -737,6 +749,80 @@ class CachedWebImage extends ImageProvider<CachedWebImage> {
   int get hashCode => url.hashCode;
 }
 
+/// Image demandée sur le web : [users] = nombre d'écoutes (le cache d'images de Flutter en garde une
+/// jusqu'à la fin du chargement, donc 1 seule = plus aucune carte à l'écran ne l'attend)
+class _WebJob {
+  int users = 0;
+  final turn = Completer<void>();
+}
+
+class _CountedCompleter extends MultiFrameImageStreamCompleter {
+  final _WebJob job;
+  _CountedCompleter(this.job, {required super.codec, required super.scale, super.debugLabel});
+
+  @override
+  void addListener(ImageStreamListener listener) {
+    job.users++;
+    super.addListener(listener);
+  }
+
+  @override
+  void removeListener(ImageStreamListener listener) {
+    job.users--;
+    super.removeListener(listener);
+    if (job.users <= 1) _WebQueue.dropped(job);
+  }
+}
+
+/// Peu d'images décodées à la fois, la dernière demandée d'abord (= celles à l'écran). Une carte déjà
+/// sortie de l'écran quand vient son tour est abandonnée. Sans ça, un long défilement (échanges,
+/// curseur) décodait des centaines d'images d'un coup : Safari iOS manquait de mémoire et rechargeait la page.
+class _WebQueue {
+  static final _wait = <_WebJob>[];
+  static int _busy = 0;
+  static final int _max = lowMemWeb ? 10 : 16;
+
+  static Future<void> enter(_WebJob j) async {
+    await Future<void>.delayed(Duration.zero); // laisse les cartes s'abonner
+    if (_busy < _max) {
+      _busy++;
+      return;
+    }
+    _wait.add(j);
+    return j.turn.future;
+  }
+
+  /// Plus personne à l'écran ne l'attend : sortie de la file tout de suite (sauf si elle est redemandée entre-temps)
+  static void dropped(_WebJob j) {
+    if (!_wait.contains(j)) return;
+    Future<void>.delayed(Duration.zero, () {
+      if (j.users <= 1 && _wait.remove(j)) j.turn.completeError(StateError('image plus à l\'écran'));
+    });
+  }
+
+  static void leave() {
+    while (_wait.isNotEmpty) {
+      final j = _wait.removeLast();
+      if (j.users > 1) {
+        j.turn.complete(); // garde la place
+        return;
+      }
+      j.turn.completeError(StateError('image plus à l\'écran'));
+    }
+    _busy--;
+  }
+}
+
+/// Safari (iPhone, iPad, Mac) : la page est rechargée par le système si elle prend trop de mémoire
+final bool lowMemWeb = kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.macOS);
+
+/// Web : moins d'images gardées décodées sur Safari (100 Mo par défaut, copiées en plus dans la carte graphique)
+void limitWebImages() {
+  if (!lowMemWeb) return;
+  PaintingBinding.instance.imageCache
+    ..maximumSizeBytes = 32 << 20
+    ..maximumSize = 250;
+}
 
 /// Image d'une série pas encore sur le disque (Android) : attend le téléchargement partagé de
 /// [Catalog.seriesBytes] (avec nouveaux essais) au lieu d'un second téléchargement sans nouvel essai.

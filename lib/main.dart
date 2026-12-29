@@ -33,6 +33,7 @@ import 'parrainage.dart';
 import 'retro_theme.dart';
 import 'server.dart';
 import 'title_screen.dart';
+import 'trades.dart';
 import 'update_check.dart';
 import 'welcome.dart';
 import 'whats_new.dart';
@@ -51,6 +52,7 @@ int rcEdgeMenuBlocked = 0; // nombre d'écrans d'ouverture de paquet affichés
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  limitWebImages(); // Safari iOS : pas trop d'images en mémoire
   // téléphone : toujours en portrait ; tablette : peut tourner (mode tablette en paysage)
   detectTablet();
   await loadLayoutMode();
@@ -550,6 +552,7 @@ class HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       // booster payé mais pas encore choisi (appli fermée pendant le choix) : on reprend
       final p = await Game.i.pendingChoice();
       if (p != null && mounted) await showPackOpening(context, p, (p['kind'] as String?) ?? 'mixte');
+      if (mounted) await TradeDraft.maybeResume(context); // échange en préparation quand la page a été rechargée
     });
   }
 

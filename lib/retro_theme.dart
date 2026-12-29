@@ -608,7 +608,8 @@ class _CardWallState extends State<CardWall> with SingleTickerProviderStateMixin
     _cards = out;
     _imgs = List<ui.Image?>.filled(out.length, null);
     for (var i = 0; i < out.length; i++) {
-      final stream = Catalog.image(out[i]).resolve(ImageConfiguration.empty);
+      // décodée à la taille de la petite carte : 64 images entières prenaient jusqu'à 130 Mo
+      final stream = ResizeImage(Catalog.image(out[i]), width: _fw.toInt(), policy: ResizeImagePolicy.fit).resolve(ImageConfiguration.empty);
       late final ImageStreamListener l;
       l = ImageStreamListener((info, _) {
         stream.removeListener(l);
