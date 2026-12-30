@@ -979,7 +979,7 @@ function tourForm(t) {
   t = t || { name: '', game: 'c4', size: 8, start_at: new Date(Date.now() + 864e5).toISOString(), fee: 0, split: 100, lots: {} };
   $('#tform').innerHTML = `<h3>${n ? '＋ Nouveau tournoi' : '✏️ Modifier ' + esc(t.name)}</h3>
     <label>Nom</label><input id="t_n" value="${esc(t.name)}" maxlength="40">
-    <div class="f3"><div><label>Jeu</label><select id="t_g">${opt([['c4', GAME.c4], ['bs', GAME.bs], ['rj', GAME.rj]], t.game)}</select></div><div><label>Places</label><select id="t_s">${opt([4, 8, 16], t.size)}</select></div><div><label>Début</label><input type="datetime-local" id="t_d" value="${toLocal(t.start_at)}"></div></div>
+    <div class="f3"><div><label>Jeu</label><select id="t_g">${opt([['c4', GAME.c4], ['bs', GAME.bs], ['rj', GAME.rj], ['pl', GAME.pl]], t.game)}</select></div><div><label>Places</label><select id="t_s">${opt([4, 8, 16], t.size)}</select></div><div><label>Début</label><input type="datetime-local" id="t_d" value="${toLocal(t.start_at)}"></div></div>
     <div class="f2"><div><label>Inscription (pièces)</label><select id="t_f">${opt(withCur([0, 10, 25, 50, 100, 150, 200, 250, 500, 1000], t.fee), t.fee)}</select></div><div><label>Cagnotte</label><select id="t_sp">${opt([[100, '100 % au 1er'], [70, '70 % au 1er, 30 % au 2e']], t.split)}</select></div></div>
     <label>🥇 Lot du 1er</label><div id="t_l1">${rwBox(t.lots?.['1'])}</div>
     <label>🥈 Lot du 2e</label><div id="t_l2">${rwBox(t.lots?.['2'])}</div>

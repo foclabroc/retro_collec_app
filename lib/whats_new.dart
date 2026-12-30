@@ -12,6 +12,9 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('🏆', 'Deux tournois gratuits tous les soirs : Pile de jaquettes à 19 h 30 et Rétro Jump à 20 h. 500 pièces, 5 pixels et 1 booster premium pour chaque vainqueur ! Inscription dans la Salle de jeux',
+      'Two free tournaments every evening (Paris time): Cover Stack at 7:30 pm and Rétro Jump at 8 pm. 500 coins, 5 pixels and 1 premium pack for each winner! Sign up in the Game room'),
+  ('#', 'Aussi depuis la 1.0.68', 'Also since 1.0.68'),
   ('📱', 'iPhone / iPad : le jeu utilise beaucoup moins de mémoire, pour que Safari arrête de recharger la page pendant les longs défilements (échanges, collection)',
       'iPhone / iPad: the game uses far less memory, so Safari stops reloading the page during long scrolls (trades, collection)'),
   ('🤝', 'Un échange en préparation n\'est plus perdu si la page se recharge : le jeu propose de le reprendre, avec tes cartes choisies et ta place dans la liste',

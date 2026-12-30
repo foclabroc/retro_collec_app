@@ -288,8 +288,8 @@ List<_Section> _sections() {
           'Daily solo run: same course for everyone, prizes 500 + 2 pixels / 300 + 1 / 100 for the 3 best distances (paid next day). Duels: same rewards as other games, with your opponent\'s ghost.')),
     ]),
     _Section('🏆', t('Tournois', 'Tournaments'), [
-      _p(t('L\'admin organise des tournois au 4 en ligne ou à Console Wars (4, 8 ou 16 places). Inscris-toi dans la Salle de jeux avant l\'heure de début.',
-          'The admin runs Connect 4 or Console Wars tournaments (4, 8 or 16 spots). Sign up in the Game room before the start time.')),
+      _p(t('Tous les soirs (heure de Paris), deux tournois gratuits de 16 places : Pile de jaquettes à 19 h 30 et Rétro Jump à 20 h (quelques minutes plus tard si un inscrit joue encore dans le premier). Inscris-toi dans la Salle de jeux avant le début. L\'admin peut aussi en organiser d\'autres.',
+          'Every evening (Paris time), two free 16-spot tournaments: Cover Stack at 7:30 pm and Rétro Jump at 8 pm (a few minutes later if someone signed up is still playing the first one). Sign up in the Game room before it starts. The admin can also run others.')),
       _b(t('Tous les matchs se jouent en direct, à élimination directe : 1 manche, finale en 2 manches gagnantes. Un match nul se rejoue.',
           'All matches are live knockout games: 1 round, final best of 3. A draw is replayed.')),
       _b(t('Sois connecté à l\'heure : quand ton match commence, touche « Jouer ». Absent au bout de 3 minutes = forfait (les deux absents : tirage au sort).',

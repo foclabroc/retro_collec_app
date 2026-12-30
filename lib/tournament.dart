@@ -27,7 +27,7 @@ import 'server.dart';
 int _n(dynamic v, [int d = 0]) => (v as num?)?.toInt() ?? d;
 
 String tourGameName(String? g) => duelGameName(g);
-String tourGameIcon(String? g) => switch (g) { 'bs' => '🚢', 'rj' => '🚀', _ => '🔴' };
+String tourGameIcon(String? g) => switch (g) { 'bs' => '🚢', 'rj' => '🚀', 'pl' => '📚', _ => '🔴' };
 
 /// Heure locale « sam. 25/10 à 21:00 »
 String tourDate(String? iso) {
@@ -204,7 +204,7 @@ class TourWatch {
     final c = _ctx;
     if (c == null) return;
     try {
-      final g = switch (game) { 'bs' => await RcServer.bsState(gid), 'rj' => await RcServer.rjState(gid), _ => await RcServer.c4State(gid) };
+      final g = switch (game) { 'bs' => await RcServer.bsState(gid), 'rj' || 'pl' => await RcServer.rjState(gid), _ => await RcServer.c4State(gid) };
       final c2 = _ctx;
       if (c2 == null || g['status'] != 'playing' || DuelWatch.i.inGame > 0) return;
       RcAudio.sfx('powerup');
@@ -1296,7 +1296,7 @@ class _TourFormState extends State<_TourForm> {
           _label(t('Nom', 'Name')),
           TextField(controller: name, maxLength: 40),
           _label(t('Jeu', 'Game')),
-          _seg<String>([('c4', '🔴 ${t('4 en ligne', 'Connect 4')}'), ('bs', '🚢 Console Wars'), ('rj', '🚀 Rétro Jump')], game, (v) => game = v),
+          _seg<String>([('c4', '🔴 ${t('4 en ligne', 'Connect 4')}'), ('bs', '🚢 Console Wars'), ('rj', '🚀 Rétro Jump'), ('pl', '📚 ${t('Pile de jaquettes', 'Cover Stack')}')], game, (v) => game = v),
           _label(t('Places', 'Spots')),
           _seg<int>([(4, '4'), (8, '8'), (16, '16')], size, (v) => size = v),
           _label(t('Début', 'Start')),

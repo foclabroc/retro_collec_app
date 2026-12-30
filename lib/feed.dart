@@ -627,4 +627,4 @@ class _ReactsState extends State<_Reacts> {
 }
 
 /// Nom du jeu d'un tournoi (actu)
-String _tourGame(dynamic sys) => switch (sys) { 'bs' => 'Console Wars', 'rj' => 'Rétro Jump', _ => t('4 en ligne', 'Connect 4') };
+String _tourGame(dynamic sys) => switch (sys) { 'bs' => 'Console Wars', 'rj' => 'Rétro Jump', 'pl' => t('Pile de jaquettes', 'Cover Stack'), _ => t('4 en ligne', 'Connect 4') };

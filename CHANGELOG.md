@@ -1,5 +1,12 @@
 # Pixel Trade — Changelog
 
+## v1.0.69
+
+_Version 1.0.69+70. Pas de cadeau de version. SQL : `sql/2026-12-30_tournoi_auto.sql` puis `sql/2026-12-30_tournoi_pile.sql`._
+
+- 🏆 Deux tournois gratuits tous les soirs (heure de Paris), 16 places : Pile de jaquettes à 19 h 30, Rétro Jump à 20 h (repoussé de 20 min au plus si un inscrit joue encore dans le premier)
+- 📚 Tournois de Pile de jaquettes (appli 1.0.69 minimum pour s'inscrire)
+
 ## v1.0.68
 
 _Version 1.0.68+69. Pas de SQL ni de cadeau de version._

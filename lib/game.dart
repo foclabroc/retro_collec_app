@@ -712,6 +712,7 @@ String errText(Object e) {
       'trop vite' => t('Doucement : attends quelques secondes', 'Slow down: wait a few seconds'),
       'trop de défis' => t('Trop de défis d\'un coup : attends un peu', 'Too many challenges at once: wait a bit'),
       'joueur à mettre à jour' => t('Ce joueur doit mettre à jour son appli pour jouer à Rétro Jump', 'This player must update the app to play Rétro Jump'),
+      'Mets à jour l\'appli (1.0.69) pour t\'inscrire à ce tournoi' => t('Mets à jour l\'appli pour t\'inscrire à ce tournoi', 'Update the app to sign up for this tournament'),
       'invitation expirée' => t('Cette invitation a expiré', 'This invitation has expired'),
       'adversaire sans pièces' => t('Ton adversaire n\'a plus assez de pièces', 'Your opponent doesn\'t have enough coins'),
       'déjà récupéré' => t('Récompense déjà récupérée', 'Reward already claimed'),
