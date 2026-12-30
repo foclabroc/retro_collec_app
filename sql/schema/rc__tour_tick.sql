@@ -7,6 +7,7 @@ as $function$
 declare x bigint;
 begin
   if not pg_try_advisory_xact_lock(7311001) then return; end if;
+  begin perform public.rc__tour_auto(); exception when others then null; end;   -- tournoi du soir
   for x in select id from public.rc_tour where status = 'open' and start_at <= now() loop
     perform public.rc__tour_start(x);
   end loop;

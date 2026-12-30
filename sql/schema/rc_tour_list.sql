@@ -11,6 +11,6 @@ begin
                             case when t.status in ('open', 'running') then t.start_at end,
                             t.ended_at desc nulls last), '[]'::jsonb)
             from (select * from public.rc_tour
-                   where status in ('open', 'running') or ended_at > now() - interval '7 days'
+                   where status in ('open', 'running') or ended_at > now() - case when auto is not null and status = 'cancelled' then interval '1 hour' else interval '7 days' end
                    order by id desc limit 20) t);
 end $function$;
