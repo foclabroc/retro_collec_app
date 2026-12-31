@@ -270,7 +270,7 @@ List<_Section> _sections() {
       _b(t('Cartouches dorées, très rares : Pixels, Chance, Duels et Recyclage en ×3, ou paquets à -75 %.', 'Golden cartridges, very rare: Pixels, Luck, Duels and Recycling ×3, or packs at -75%.')),
       _b(t('Une cartouche comptée en paquets n\'est usée que par les paquets où elle sert.', 'A cartridge counted in packs is only used up by packs it applies to.')),
       _b(t('Une seule cartouche à la fois. Le temps ne se met pas en pause, et une cartouche éjectée est perdue.', 'One cartridge at a time. The timer cannot be paused, and an ejected cartridge is lost.')),
-      _b(t('Pas de cumul avec un événement : c\'est le plus fort des deux qui compte. Les cartouches ne se vendent pas et ne s\'échangent pas.', 'No stacking with an event: the stronger one counts. Cartridges cannot be sold or traded.')),
+      _b(t('Pas de cumul avec un événement : c\'est le plus fort des deux qui compte. Impossible d\'insérer une cartouche que l\'événement en cours rendrait inutile. Les cartouches ne se vendent pas et ne s\'échangent pas.', 'No stacking with an event: the stronger one counts. You can\'t insert a cartridge that a running event would make useless. Cartridges cannot be sold or traded.')),
     ]),
     _Section('⚔️', t('Duels (Salle de jeux)', 'Duels (Game room)'), [
       _p(t('Défie un joueur au 4 en ligne ou à Console Wars (bataille navale avec des consoles), en direct ou en tour par tour.',

@@ -12,6 +12,9 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('🕹', 'Cartouches bonus : impossible d\'en gâcher une pendant un événement du même type, le jeu te dit de la garder pour après',
+      'Bonus cartridges: you can no longer waste one during an event of the same kind, the game tells you to keep it for later'),
+  ('#', 'Aussi depuis la 1.0.69', 'Also since 1.0.69'),
   ('🏆', 'Deux tournois gratuits tous les soirs : Pile de jaquettes à 19 h 30 et Rétro Jump à 20 h. 500 pièces, 5 pixels et 1 booster premium pour chaque vainqueur ! Inscription dans la Salle de jeux',
       'Two free tournaments every evening (Paris time): Cover Stack at 7:30 pm and Rétro Jump at 8 pm. 500 coins, 5 pixels and 1 premium pack for each winner! Sign up in the Game room'),
   ('#', 'Aussi depuis la 1.0.68', 'Also since 1.0.68'),

@@ -153,6 +153,22 @@ class Carts extends ChangeNotifier {
   int get duelMult => max(Events.i.effect('duel_x').toInt(), mult('duel'));
   int get recycleMult => max(Events.i.effect('recycle_x').toInt(), mult('rec'));
   double get rareMult => max(Events.i.rareMult, mult('luck').toDouble());
+
+  /// Vrai si un événement en cours, aussi fort ou plus fort, rend la cartouche [k] inutile (pas de cumul ;
+  /// même règle que rc__bonus_useless : le serveur refuse de l'insérer)
+  bool useless(String k) {
+    final e = Events.i, x = goldCart(k) ? 3 : 2;
+    return switch (goldCart(k) ? k.substring(0, k.length - 1) : k) {
+      'pix' => e.pixelMult >= x,
+      'luck' => e.rareMult >= x,
+      'duel' => e.effect('duel_x') >= x,
+      'rec' => e.effect('recycle_x') >= x,
+      'holo' => e.effect('holo_x') >= 3,
+      'free' => e.list.any((v) => v['live'] == true && v['kind'] == 'effect' && v['effect'] == 'free_fast' && (v['effect_value'] as num? ?? 3) <= 3),
+      'half' => eventPromoMin >= (x == 3 ? 75 : 50),
+      _ => false,
+    };
+  }
 }
 
 // ─── Dessin ────────────────────────────────────────────────────────────────
@@ -505,7 +521,15 @@ class CartLed extends StatelessWidget {
 }
 
 /// Confirme puis insère ; vrai si la cartouche tourne
+String get cartUselessText => t('Un événement du même type est déjà en cours : garde ta cartouche pour après', 'An event of the same kind is already running: keep your cartridge for later');
+
 Future<bool> insertCart(BuildContext context, String k) async {
+  await Events.i.refresh();
+  if (!context.mounted) return false;
+  if (Carts.i.useless(k)) {
+    toast(cartUselessText);
+    return false;
+  }
   final d = kCarts[k]!;
   final ok = await showDialog<bool>(
     context: context,
@@ -606,7 +630,7 @@ class _CartPageState extends State<CartPage> {
           width: double.infinity,
           child: FilledButton(
             style: FilledButton.styleFrom(backgroundColor: d.color, foregroundColor: const Color(0xFF14172A), padding: const EdgeInsets.symmetric(horizontal: 6)),
-            onPressed: n == 0 || (c.act != null && k != 'party') || busy ? null : () => _insert(k),
+            onPressed: n == 0 || (c.act != null && k != 'party') || c.useless(k) || busy ? null : () => _insert(k),
             child: Text(
                 on
                     ? t('En cours', 'Running')
@@ -614,6 +638,8 @@ class _CartPageState extends State<CartPage> {
                         ? t('Aucune', 'None')
                         : c.act != null && k != 'party'
                             ? t('Fente occupée', 'Slot taken')
+                            : c.useless(k)
+                            ? t('Événement en cours', 'Event running')
                             : k == 'party' ? t('Offrir', 'Treat them') : t('Insérer', 'Insert'),
                 maxLines: 1,
                 style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 12.5)),

@@ -1,5 +1,11 @@
 # Pixel Trade — Changelog
 
+## v1.0.70
+
+_Version 1.0.70+71. Pas de cadeau de version. SQL : `sql/2026-12-31_cartouche_evenement.sql`._
+
+- 🕹 Cartouche refusée (et gardée) si un événement du même type, aussi fort ou plus fort, est en cours
+
 ## v1.0.69
 
 _Version 1.0.69+70. Pas de cadeau de version. SQL : `sql/2026-12-30_tournoi_auto.sql` puis `sql/2026-12-30_tournoi_pile.sql`._

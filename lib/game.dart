@@ -130,6 +130,10 @@ void applyLive(dynamic m) {
 
 const _kPromoKinds = ['mixte', 'console', 'premium', 'mystery', 'dragonball', 'football', 'onepiece', 'lot'];
 final _eventPromo = <String, int>{};
+
+/// Plus petite promo d'événement sur les paquets en pièces (0 si l'un d'eux n'est pas en promo)
+int get eventPromoMin => ['mixte', 'console', 'premium'].map((k) => _eventPromo[k] ?? 0).reduce((a, b) => a < b ? a : b);
+
 int _cut = 0; // cartouche Moitié prix active : 50 %, dorée 75 % (Carts)
 
 /// Heures entre deux paquets gratuits (3 avec la cartouche Turbo gratuit), posé par Carts
@@ -698,6 +702,8 @@ String errText(Object e) {
     return switch (e.message) {
       'pas assez de pièces' => t('Pas assez de pièces', 'Not enough coins'),
       'bonus en cours' => t('La fente est occupée : une seule cartouche à la fois', 'The slot is taken: one cartridge at a time'),
+      'Un événement du même type est déjà en cours : garde ta cartouche pour après' =>
+        t('Un événement du même type est déjà en cours : garde ta cartouche pour après', 'An event of the same kind is already running: keep your cartridge for later'),
       'aucune cartouche' => t('Tu n\'as plus cette cartouche', 'You don\'t have this cartridge anymore'),
       'platine verrouillee' => t('🔒 Platine verrouillée : il faut d\'abord finir la console à 100 %', '🔒 Platinum locked: the console must be completed to 100% first'),
       'pas assez de pixels' => t('Pas assez de pixels', 'Not enough pixels'),

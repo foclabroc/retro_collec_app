@@ -10,6 +10,7 @@ begin
   select * into me from public.rc_players where device = p_device for update;
   if me.device is null then raise exception 'joueur inconnu'; end if;
   if p_k <> 'party' and public.rc__bonus_json(p_device) -> 'act' <> 'null'::jsonb then raise exception 'bonus en cours'; end if;
+  if public.rc__bonus_useless(p_k) then raise exception '%', U&'Un \00E9v\00E9nement du m\00EAme type est d\00E9j\00E0 en cours : garde ta cartouche pour apr\00E8s'; end if;
   update public.rc_bonus set qty = qty - 1 where device = p_device and k = p_k and qty > 0;
   if not found then raise exception 'aucune cartouche'; end if;
   if p_k = 'party' then
