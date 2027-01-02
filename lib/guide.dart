@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'arcade.dart';
 
 import 'game.dart';
+import 'cards.dart';
 import 'layout.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -242,8 +243,10 @@ List<_Section> _sections() {
     _Section('💿', t('Série Platine', 'Platinum set'), [
       _b(t('Finir une console à 100 % débloque sa série Platine : les mêmes cartes, sur une plaque de platine brossé. Une seule version par carte, sans brillante ni dorée.',
           'Completing a console to 100% unlocks its Platinum set: the same cards on a brushed platinum plate. One version per card, no holo or gold.')),
-      _b(t('Une fois débloquée, chaque carte de cette console tirée dans un paquet a 10 % de chances de sortir en Platine. On ne les trouve que dans les paquets.',
-          'Once unlocked, each card of that console drawn in a pack has a 10% chance to come out Platinum. They are only found in packs.')),
+      _b(t('Une fois débloquée, chaque carte de cette console tirée dans un paquet a 10 % de chances de sortir en Platine.',
+          'Once unlocked, each card of that console drawn in a pack has a 10% chance to come out Platinum.')),
+      _b(t('Fabriquer une Platine : touche une case vide de ta série Platine. Une seule fois par carte, en fragments : commune ${fmt(platineCost(0))}, peu commune ${fmt(platineCost(1))}, rare ${fmt(platineCost(2))}, épique ${fmt(platineCost(3))}, légendaire ${fmt(platineCost(4))}.',
+          'Craft a Platinum card: tap an empty slot in your Platinum set. Once per card, in fragments: common ${fmt(platineCost(0))}, uncommon ${fmt(platineCost(1))}, rare ${fmt(platineCost(2))}, epic ${fmt(platineCost(3))}, legendary ${fmt(platineCost(4))}.')),
       _b(t('Dans la Collection, le bouton Normale / Platine en tête de la console montre ta série Platine. Une Platine compte comme une carte à part (pas un doublon de la normale), vaut ×4 au classement et se recycle (×15).',
           'In the Collection, the Normal / Platinum switch at the top of the console shows your Platinum set. A Platinum card counts as a separate card (not a duplicate of the normal one), is worth ×4 in the ranking and can be recycled (×15).')),
       _b(t('À la Bourse, une Platine ne s\'achète (et ne se reçoit en échange) que si sa console est débloquée. Série Platine complète : 5 000 pièces et le trophée Platine (1, 5, 15 séries).',

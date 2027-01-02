@@ -12,6 +12,9 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('✦', 'Fabrique tes Platine avec des fragments ! Dans une console finie à 100 %, touche une case vide de la série Platine : de 100 fragments (commune) à 4 000 (légendaire)',
+      'Craft Platinum cards with fragments! In a console completed to 100%, tap an empty slot of the Platinum set: from 100 fragments (common) to 4,000 (legendary)'),
+  ('#', 'Aussi depuis la 1.0.70', 'Also since 1.0.70'),
   ('🕹', 'Cartouches bonus : impossible d\'en gâcher une pendant un événement du même type, le jeu te dit de la garder pour après',
       'Bonus cartridges: you can no longer waste one during an event of the same kind, the game tells you to keep it for later'),
   ('#', 'Aussi depuis la 1.0.69', 'Also since 1.0.69'),

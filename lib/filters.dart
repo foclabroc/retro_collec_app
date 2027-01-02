@@ -5,6 +5,7 @@ import 'cards.dart';
 import 'catalog.dart';
 import 'game.dart';
 import 'layout.dart';
+import 'main.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Filtres et tri des cartes : albums des consoles et « Toutes mes cartes ».
@@ -377,22 +378,54 @@ class _AllCardsPageState extends State<AllCardsPage> {
 }
 
 
-/// Carte Platine pas encore tirée : aperçu verrouillé + comment l'obtenir
+/// Case Platine vide : aperçu, 10 % de chances en paquet, ou fabrication avec des fragments
 void showPlatineLocked(BuildContext context, RcCard c) {
-  final sys = Catalog.system(c.sys)?.name ?? c.sys;
+  final sys = Catalog.system(c.sys)?.name ?? c.sys, cost = platineCost(c.rarity);
+  var busy = false;
   showDialog<void>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      content: Column(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(width: 150, child: CardView(card: c, finish: 4, owned: false)),
-        const SizedBox(height: 14),
-        Text(t('#${c.num.toString().padLeft(3, '0')} · Platine pas encore tirée', '#${c.num.toString().padLeft(3, '0')} · Platinum not drawn yet'),
-            textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800)),
-        const SizedBox(height: 6),
-        Text(t('Chaque carte $sys de tes paquets a 10 % de chances de sortir en Platine.', 'Each $sys card in your packs has a 10% chance to come out Platinum.'),
-            textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 13)),
-      ]),
-      actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK'))],
-    ),
+    builder: (ctx) => StatefulBuilder(builder: (ctx, setS) {
+      final g = Game.i, ok = g.fragments >= cost;
+      return AlertDialog(
+        content: SingleChildScrollView(
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            SizedBox(width: 150, child: CardView(card: c, finish: 4, owned: false)),
+            const SizedBox(height: 14),
+            Text(t('#${c.num.toString().padLeft(3, '0')} · Platine pas encore obtenue', '#${c.num.toString().padLeft(3, '0')} · Platinum not owned yet'),
+                textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 6),
+            Text(t('Chaque carte $sys de tes paquets a 10 % de chances de sortir en Platine.', 'Each $sys card in your packs has a 10% chance to come out Platinum.'),
+                textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60, fontSize: 13)),
+            const SizedBox(height: 12),
+            Text(t('Ou fabrique-la : ${fmt(cost)} fragments', 'Or craft it: ${fmt(cost)} fragments'), textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w800)),
+            Text(t('Tu as : ${fmt(g.fragments)} fragments', 'You have: ${fmt(g.fragments)} fragments'), style: TextStyle(color: ok ? Colors.white70 : Colors.redAccent)),
+            const SizedBox(height: 4),
+            Text(t('Les fragments viennent du recyclage des doublons.', 'Fragments come from recycling duplicates.'),
+                textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Colors.white54)),
+          ]),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text(t('Fermer', 'Close'))),
+          ElevatedButton.icon(
+            icon: const Icon(Icons.auto_awesome),
+            label: Text(t('Fabriquer', 'Craft')),
+            onPressed: busy || !ok
+                ? null
+                : () async {
+                    setS(() => busy = true);
+                    try {
+                      await g.craftPlatine(c.id);
+                      g.playSound(c.rarity);
+                      toast(t('✦ Platine fabriquée !', '✦ Platinum crafted!'));
+                      if (ctx.mounted) Navigator.pop(ctx);
+                    } catch (e) {
+                      toast(errText(e));
+                      if (ctx.mounted) setS(() => busy = false);
+                    }
+                  },
+          ),
+        ],
+      );
+    }),
   );
 }

@@ -101,6 +101,8 @@ int recycleValue(int r, int f) => const [2, 5, 20, 60, 200][r] * const [1, 3, 10
 int craftCost(int r) => const [50, 150, 500, 1500, 5000][r];
 /// Fragments pour fabriquer une full art (épique / légendaire), même valeurs que rc__fragment_cost
 int fragmentCost(int r) => r == 3 ? 1500 : 4000; // même table que rc__fragment_cost (baissée le 8/11)
+/// Fragments pour fabriquer une Platine (console finie), mêmes valeurs que rc__platine_cost
+int platineCost(int r) => const [100, 250, 600, 1500, 4000][r];
 /// Boosters spéciaux payés en pixels (1 pixel par booster ouvert)
 const kSpecialPrice = {'star': 15, 'sconsole': 25, 'gold': 40, 'cartoon': 70, 'pokemon': 100};
 final kPackPrice = <String, int>{'free': 0, 'mixte': 100, 'console': 150, 'premium': 400, 'mystery': 120, 'dragonball': 400, 'football': 400, 'onepiece': 400, 'gift': 0, 'lot': 0};
@@ -642,6 +644,14 @@ class Game extends ChangeNotifier {
     emit(r['events']);
   }
 
+  Future<void> craftPlatine(String card) async {
+    final r = await RcServer.craftPlatine(card);
+    fragments = (r['fragments'] as num? ?? fragments).toInt();
+    addRecent(card, 4);
+    await sync();
+    emit(r['events']);
+  }
+
   Future<void> craft(String card) async {
     final r = await RcServer.craft(card);
     addRecent(card, 0);
@@ -705,6 +715,7 @@ String errText(Object e) {
       'Un événement du même type est déjà en cours : garde ta cartouche pour après' =>
         t('Un événement du même type est déjà en cours : garde ta cartouche pour après', 'An event of the same kind is already running: keep your cartridge for later'),
       'aucune cartouche' => t('Tu n\'as plus cette cartouche', 'You don\'t have this cartridge anymore'),
+      'platine deja possedee' => t('Tu as déjà cette Platine', 'You already own this Platinum card'),
       'platine verrouillee' => t('🔒 Platine verrouillée : il faut d\'abord finir la console à 100 %', '🔒 Platinum locked: the console must be completed to 100% first'),
       'pas assez de pixels' => t('Pas assez de pixels', 'Not enough pixels'),
       'pas ton tour' => t('Ce n\'est pas ton tour', 'It\'s not your turn'),

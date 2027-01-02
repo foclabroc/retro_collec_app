@@ -1,5 +1,11 @@
 # Pixel Trade — Changelog
 
+## v1.0.71
+
+_Version 1.0.71+72. Pas de cadeau de version. Avant l'appli : `sql/2027-01-02_fabriquer_platine.sql`._
+
+- ✦ Fabriquer une Platine avec des fragments (console finie à 100 %, une fois par carte) : 100 / 250 / 600 / 1 500 / 4 000 selon la rareté, depuis une case vide de la série Platine
+
 ## v1.0.70
 
 _Version 1.0.70+71. Pas de cadeau de version. SQL : `sql/2026-12-31_cartouche_evenement.sql`._

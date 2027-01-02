@@ -100,8 +100,8 @@ class _SystemAlbumPageState extends State<SystemAlbumPage> {
                       showPlat
                           ? (g.platineDone(sys)
                               ? t('Série Platine complète !', 'Platinum set complete!')
-                              : t('Série complète → 5 000 pièces · chaque carte ${Catalog.system(sys)?.name ?? ''} de tes paquets : 10 % de chances d\'être Platine',
-                                  'Full set → 5,000 coins · each ${Catalog.system(sys)?.name ?? ''} card in your packs: 10% chance to be Platinum'))
+                              : t('Série complète → 5 000 pièces · chaque carte ${Catalog.system(sys)?.name ?? ''} de tes paquets : 10 % de chances d\'être Platine · touche une case vide pour la fabriquer avec des fragments',
+                                  'Full set → 5,000 coins · each ${Catalog.system(sys)?.name ?? ''} card in your packs: 10% chance to be Platinum · tap an empty slot to craft it with fragments'))
                           : next == 0
                           ? (saga != null ? t('Saga complète !', 'Saga complete!') : t('Série complète ! La série Platine est débloquée', 'Set complete! The Platinum set is unlocked'))
                           : saga != null
