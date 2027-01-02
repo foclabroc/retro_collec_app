@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'arcade.dart';
 
+import 'farm.dart';
 import 'game.dart';
 import 'cards.dart';
 import 'layout.dart';
@@ -262,7 +263,7 @@ List<_Section> _sections() {
           'Trades: offer up to 5 cards for 5 cards to another player. They accept or decline.')),
       _b(t('Cadeaux : offre jusqu\'à 3 paquets gratuits par jour à d\'autres joueurs (un par joueur et par jour). Ça ne te coûte rien !',
           'Gifts: give up to 3 free packs a day to other players (one per player per day). It costs you nothing!')),
-      _b(t('Voisinage → cartes manquantes : trouve qui a en double les cartes qu\'il te manque.', 'Neighbors → missing cards: find who has duplicates of the cards you\'re missing.')),
+      _b(t('Village → cartes manquantes : trouve qui a en double les cartes qu\'il te manque.', 'Village → missing cards: find who has duplicates of the cards you\'re missing.')),
       _p(t('Un nouveau compte peut utiliser la Bourse, les cadeaux et les échanges 24 h après sa création.',
           'A new account can use the Exchange, gifts and trades 24 h after it was created.')),
     ]),
@@ -312,13 +313,28 @@ List<_Section> _sections() {
       _b(t('Événements : promos, chances doublées, défis à paliers… pendant un temps limité (menu → Événements).',
           'Events: promos, boosted odds, tiered challenges… for a limited time (menu → Events).')),
     ]),
-    _Section('🏘️', t('Voisinage, messages et parrainage', 'Neighbors, messages and referral'), [
-      _b(t('Voisinage : la salle d\'arcade, une borne par joueur venu dans les 7 derniers jours. Personnalise la tienne.',
-          'Neighbors: the arcade, one cabinet per player seen in the last 7 days. Customize yours.')),
-      _b(t('Habillages de borne (Voisinage → Jeu & style) : ${kFloorThemes.length} styles, débloqués avec le nombre de cartes de ta collection (de 0 à ${kFloorThemes.last.need} cartes).',
-          'Cabinet skins (Neighbors → Game & style): ${kFloorThemes.length} styles, unlocked by the number of cards in your collection (from 0 to ${kFloorThemes.last.need} cards).')),
-      _b(t('Bornes jouables : tape une borne pour jouer à son mini-jeu (Snake, Casse-briques ou Esquive), gratuitement. Battre le record d\'une borne rapporte 20 pièces (une fois par jour et par borne, pas sur la tienne). Records remis à zéro chaque lundi.',
-          'Playable cabinets: tap a cabinet to play its mini-game (Snake, Brick breaker or Dodge) for free. Beating a cabinet\'s record earns 20 coins (once a day per cabinet, not on yours). Records reset every Monday.')),
+    _Section('🌱', t('Village et ferme', 'Village and farm'), [
+      _b(t('Village : une ferme par joueur venu dans les 7 derniers jours, dans l\'ordre du classement. Herbe verte : il est en ligne. Ferme de nuit : il est parti.',
+          'Village: one farm per player seen in the last 7 days, in ranking order. Green grass: online. Night farm: away.')),
+      for (final c in kFarmCrops.values)
+        _b(t('${c.name} : ${fmt(c.price)} pièces, pousse en ${farmDur(c.mins * 60)}, donne ${c.gain}${c.max < 12 ? ' (${c.max} à la fois)' : ''}.',
+            '${c.name}: ${fmt(c.price)} coins, grows in ${farmDur(c.mins * 60)}, gives ${c.gain}${c.max < 12 ? ' (${c.max} at a time)' : ''}.')),
+      _b(t('Arroser : 15 % de temps en moins, une fois par toi et une fois par un voisin. Arroser chez un voisin rapporte 5 pièces (5 par jour, 2 par ferme).',
+          'Watering: 15% less time, once by you and once by a neighbor. Watering a neighbor\'s plant earns 5 coins (5 a day, 2 per farm).')),
+      _b(t('Voler : 20 % d\'une récolte mûre depuis plus d\'1 h (3 vols par jour, 1 par ferme, 1 par plante). Pixelottes, Boosteriers et Cartouchiers ne se volent pas.',
+          'Stealing: 20% of a crop ripe for more than 1 h (3 a day, 1 per farm, 1 per plant). Pixelroots, Booster trees and Cartridge bushes can\'t be stolen.')),
+      _b(t('Épouvantail : 50 pièces pour 24 h. Il attrape un voleur sur deux, qui te paie jusqu\'à 10 pièces.', 'Scarecrow: 50 coins for 24 h. It catches one thief in two, who pays you up to 10 coins.')),
+      _b(t('Récolte dorée : 1 plante sur 20 rapporte double (pièces, fragments ou pixels). Parcelles : 6 au départ, 12 au maximum.',
+          'Golden harvest: 1 plant in 20 gives double (coins, fragments or pixels). Plots: 6 to start, 12 max.')),
+      _b(t('Panneau : touche le tien pour donner un nom à ta ferme (un changement par jour). Boîte aux lettres : touche celle d\'un voisin pour lui laisser un message (3 par jour et par joueur).',
+          'Sign: tap yours to name your farm (one change a day). Mailbox: tap a neighbor\'s to leave them a message (3 a day per player).')),
+      _b(t('Aider, voler et écrire : possibles 24 h après la création du compte.', 'Helping, stealing and writing: available 24 h after creating your account.')),
+    ]),
+    _Section('🏘️', t('Bornes, messages et parrainage', 'Cabinets, messages and referral'), [
+      _b(t('Habillages de borne (Village → Jeu & style) : ${kFloorThemes.length} styles, débloqués avec le nombre de cartes de ta collection (de 0 à ${kFloorThemes.last.need} cartes).',
+          'Cabinet skins (Village → Game & style): ${kFloorThemes.length} styles, unlocked by the number of cards in your collection (from 0 to ${kFloorThemes.last.need} cards).')),
+      _b(t('Bornes jouables : tape la borne d\'une ferme pour jouer à son mini-jeu (Snake, Casse-briques ou Esquive), gratuitement. Battre le record d\'une borne rapporte 20 pièces (une fois par jour et par borne, pas sur la tienne). Records remis à zéro chaque lundi.',
+          'Playable cabinets: tap a farm\'s cabinet to play its mini-game (Snake, Brick breaker or Dodge) for free. Beating a cabinet\'s record earns 20 coins (once a day per cabinet, not on yours). Records reset every Monday.')),
       _b(t('Ta borne : choisis son jeu (Ma borne → Jeu de ma borne ; changer de jeu remet son record à zéro). Tu gagnes 1 pièce par partie d\'un autre joueur (5 par joueur et 30 en tout par jour).',
           'Your cabinet: pick its game (My cabinet → My cabinet\'s game; switching resets its record). You earn 1 coin per game played by someone else (5 per player and 30 in total per day).')),
       _b(t('En ligne : un joueur apparaît en ligne dès qu\'il ouvre le jeu, et disparaît quelques secondes après l\'avoir fermé.',

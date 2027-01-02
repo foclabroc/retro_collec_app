@@ -939,6 +939,45 @@ class RcServer {
     return _map(await _rpc('rc_cab_end', {'p_device': d, 'p_run': run, 'p_score': score, 'p_sig': _sig('$d|cabend|$run|$score')}));
   }
 
+  // ── Village : fermes (sql/2027-01-02_village_fermes.sql) ──────────────────
+  /// [{pid, farm: {name, own, guard, plots}}] : toutes les fermes du village
+  static Future<List<Map<String, dynamic>>> farmBoard() async => _list(await _rpc('rc_farm_board', {}));
+
+  static Future<Map<String, dynamic>> _farm(String fn, String payload, [Map<String, dynamic> args = const {}]) async {
+    final d = await deviceId();
+    return _map(await _rpc(fn, {'p_device': d, ...args, 'p_sig': _sig('$d|$payload')}));
+  }
+
+  /// Ferme d'un joueur + mes limites du jour chez lui
+  static Future<Map<String, dynamic>> farmGet(String pid) => _farm('rc_farm_get', 'farm|$pid', {'p_pid': pid});
+  static Future<Map<String, dynamic>> farmPlant(int k, String crop) => _farm('rc_farm_plant', 'farmplant|$k|$crop', {'p_k': k, 'p_crop': crop});
+  static Future<Map<String, dynamic>> farmWater(String pid, int k) => _farm('rc_farm_water', 'farmwater|$pid|$k', {'p_pid': pid, 'p_k': k});
+
+  /// [k] = -1 : tout récolter ; renvoie aussi « got »
+  static Future<Map<String, dynamic>> farmHarvest(int k) => _farm('rc_farm_harvest', 'farmharvest|$k', {'p_k': k});
+  static Future<Map<String, dynamic>> farmSteal(String pid, int k) => _farm('rc_farm_steal', 'farmsteal|$pid|$k', {'p_pid': pid, 'p_k': k});
+  static Future<Map<String, dynamic>> farmBuy(int own) => _farm('rc_farm_buy', 'farmbuy|$own', {'p_own': own});
+  static Future<Map<String, dynamic>> farmGuard() => _farm('rc_farm_guard', 'farmguard');
+  static Future<Map<String, dynamic>> farmName(String name) => _farm('rc_farm_name', 'farmname|$name', {'p_name': name});
+  static Future<Map<String, dynamic>> farmMailSend(String pid, String msg) => _farm('rc_farm_mail_send', 'farmmail|$pid|$msg', {'p_pid': pid, 'p_msg': msg});
+
+  static Future<List<Map<String, dynamic>>> farmLog() async {
+    final d = await deviceId();
+    return _list(await _rpc('rc_farm_log', {'p_device': d, 'p_sig': _sig('$d|farmlog')}));
+  }
+
+  /// Ma boîte aux lettres (tout est marqué comme lu)
+  static Future<List<Map<String, dynamic>>> farmMails() async {
+    final d = await deviceId();
+    return _list(await _rpc('rc_farm_mail_list', {'p_device': d, 'p_sig': _sig('$d|farmmails')}));
+  }
+
+  /// [act] : del / report / block / unblock
+  static Future<void> farmMailAct(int id, String act) async {
+    final d = await deviceId();
+    await _rpc('rc_farm_mail_act', {'p_device': d, 'p_id': id, 'p_act': act, 'p_sig': _sig('$d|farmmailact|$id|$act')});
+  }
+
   // ── Joueurs ─────────────────────────────────────────────────────────────
   /// [{pid, name, avatar, score, cards, showcase}]
   static Future<List<Map<String, dynamic>>> board() async => _list(await _rpc('rc_board', {}));

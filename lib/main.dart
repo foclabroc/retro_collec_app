@@ -820,7 +820,7 @@ class HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   item(8, 'games', t('Salle de jeux', 'Game room'), count: DuelWatch.i.badge),
                   item(3, 'market', t('Bourse', 'Exchange'), count: n.trades + n.sales.length),
                   item(4, 'messages', t('Messages', 'Messages'), count: n.chat, dot: n.mention),
-                  item(5, 'neighbors', t('Voisinage', 'Neighbors')),
+                  item(5, 'neighbors', t('Village', 'Village'), count: n.farmMail, dot: n.farmRipe > 0),
                   item(6, 'news', t('Actualités', 'News'), count: n.reacts),
                   item(-1, 'events', t('Événements', 'Events'), count: Events.i.unseen),
                 ]),
@@ -950,7 +950,16 @@ class HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       count: n.trades + n.sales.length),
                   item(4, 'messages', t('Messages', 'Messages'),
                       count: n.chat, dot: n.mention, hint: n.mention ? t('On t\'a mentionné', 'You were mentioned') : null),
-                  item(5, 'neighbors', t('Voisinage', 'Neighbors'), hint: n.canGift ? t('${n.giftsLeft} cadeau(x) à offrir', '${n.giftsLeft} gift(s) to give') : null),
+                  item(5, 'neighbors', t('Village', 'Village'),
+                      count: n.farmMail,
+                      dot: n.farmRipe > 0,
+                      hint: n.farmMail > 0
+                          ? t('✉️ ${n.farmMail} message(s) dans ta boîte', '✉️ ${n.farmMail} message(s) in your mailbox')
+                          : n.farmRipe > 0
+                              ? t('🌱 ${n.farmRipe} récolte(s) prête(s)', '🌱 ${n.farmRipe} crop(s) ready')
+                              : n.canGift
+                                  ? t('${n.giftsLeft} cadeau(x) à offrir', '${n.giftsLeft} gift(s) to give')
+                                  : null),
                   item(6, 'news', t('Actualités', 'News'),
                       count: n.reacts,
                       hint: n.reacts > 0

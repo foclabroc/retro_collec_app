@@ -1480,7 +1480,7 @@ class _EventEditorState extends State<_EventEditor> {
             DropdownMenuItem(value: 'games', child: Text(t('Salle de jeux', 'Game room'))),
             DropdownMenuItem(value: 'market', child: Text(t('Bourse', 'Market'))),
             DropdownMenuItem(value: 'messages', child: Text(t('Messages', 'Messages'))),
-            DropdownMenuItem(value: 'neighbors', child: Text(t('Voisinage', 'Neighbors'))),
+            DropdownMenuItem(value: 'neighbors', child: Text(t('Village', 'Village'))),
             DropdownMenuItem(value: 'news', child: Text(t('Actu', 'News'))),
           ],
           onChanged: (v) => setState(() => action = v ?? ''),

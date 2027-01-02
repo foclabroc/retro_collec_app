@@ -8,6 +8,7 @@ import 'connect4.dart';
 import 'defis.dart';
 import 'duel_watch.dart';
 import 'events.dart';
+import 'farm.dart';
 import 'feed.dart';
 import 'game.dart';
 import 'inbox.dart';
@@ -25,6 +26,8 @@ import 'update_check.dart';
 // concerné se recharge tout de suite par ses RPC habituelles.
 //  · 'me' {k}  : trade / sale / gift → notifications (+ échanges) ;
 //                prog → défis de la semaine, trophées ; react → pastille Actu
+//  · 'farm' {pid} : la ferme d'un joueur a bougé → sa page si elle est ouverte, grille du village (4 s) ;
+//                'me' {k: farm, what: help / steal / caught / mail} → message + pastille
 //  · 'chat'    : nouveau message → écran Messages ouvert, sinon pastille
 //  · 'feed'    : nouvelle actu → onglet Actu s'il est affiché
 //  · 'market'  : la Bourse a bougé → onglet Bourse s'il est affiché
@@ -55,6 +58,10 @@ class LiveEvents {
   static final _player = StreamController<String>.broadcast();
   static Stream<String> get player => _player.stream;
 
+  /// La ferme d'un joueur a bougé (pid)
+  static final _farm = StreamController<String>.broadcast();
+  static Stream<String> get farm => _farm.stream;
+
   static void start() {
     _sub ??= LiveLink.i.other.listen((m) {
       final ev = m['ev'] as String? ?? '';
@@ -62,6 +69,28 @@ class LiveEvents {
       final pid = m['pid'] as String?;
       if ((ev == 'player' || ev == 'online') && pid != null) _later('player:$pid', 80, () => _player.add(pid));
       if (ev == 'player') return;
+      if (ev == 'farm') {
+        if (pid != null) _later('farm:$pid', 120, () => _farm.add(pid));
+        // la grille du village : au plus une fois toutes les 4 s
+        _wait['farms'] ??= Timer(const Duration(seconds: 4), () {
+          _wait.remove('farms');
+          if (_tab == 5) NeighborsScreenState.current?.loadFarms();
+        });
+        return;
+      }
+      if (ev == 'me' && m['k'] == 'farm') {
+        final who = m['name'] ?? '?', n = (m['n'] as num? ?? 0).toInt(), u = farmUnit(m['u'] as String? ?? 'coins', n);
+        final s = switch (m['what']) {
+          'help' => t('💧 $who a arrosé ta ferme', '💧 $who watered your farm'),
+          'steal' => t('🥷 $who t\'a volé $n $u !', '🥷 $who stole $n $u from you!'),
+          'caught' => t('🤖 Ton épouvantail a attrapé $who : +$n pièces', '🤖 Your scarecrow caught $who: +$n coins'),
+          'mail' => t('✉️ $who t\'a laissé un message à la ferme', '✉️ $who left a message at your farm'),
+          _ => null,
+        };
+        if (s != null) toast(s);
+        _later('me:farm', 80, () => _run('me', 'farm'));
+        return;
+      }
       if (ev == 'me' && m['k'] == 'cabrec') {
         // quelqu'un a battu le record de ma borne
         final g = kCabGames[m['game']];

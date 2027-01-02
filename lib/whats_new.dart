@@ -12,6 +12,13 @@ import 'update_check.dart';
 // ═══════════════════════════════════════════════════════════════════════════
 
 const _kNews = <(String, String, String)>[
+  ('🌱', 'Le Village remplace le Voisinage : chacun a sa ferme ! Plante, arrose et récolte des pièces, fragments, pixels, paquets et cartouches',
+      'The Village replaces Neighbors: everyone has a farm! Plant, water and harvest coins, fragments, pixels, packs and cartridges'),
+  ('🥷', 'Passe chez les voisins : arrose leurs plantes (+5 pièces) ou chipe 20 % d\'une récolte oubliée… gare à l\'épouvantail',
+      'Visit your neighbors: water their plants (+5 coins) or swipe 20% of a forgotten crop… beware of the scarecrow'),
+  ('🕹️', 'Ta borne est dans ta ferme : touche celle d\'un voisin pour jouer, comme avant', 'Your cabinet is on your farm: tap a neighbor\'s to play, as before'),
+  ('✉️', 'Donne un nom à ta ferme, et laisse des messages perso dans les boîtes aux lettres', 'Name your farm, and leave personal messages in mailboxes'),
+  ('#', 'Aussi depuis la 1.0.71', 'Also since 1.0.71'),
   ('✦', 'Fabrique tes Platine avec des fragments ! Dans une console finie à 100 %, touche une case vide de la série Platine : de 100 fragments (commune) à 4 000 (légendaire)',
       'Craft Platinum cards with fragments! In a console completed to 100%, tap an empty slot of the Platinum set: from 100 fragments (common) to 4,000 (legendary)'),
   ('#', 'Aussi depuis la 1.0.70', 'Also since 1.0.70'),

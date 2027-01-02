@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 import 'audio.dart';
 import 'cab_games.dart';
 import 'connect4.dart';
+import 'cards.dart';
 import 'duel_watch.dart';
+import 'farm.dart';
+import 'farm_page.dart';
 import 'game.dart';
 import 'packs.dart';
 import 'arcade.dart';
@@ -15,9 +18,9 @@ import 'profile.dart';
 import 'server.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Voisinage : la salle « Pixel Arcade », une borne par joueur classée par score
-// (habillage au choix). Toucher une borne : profil et album du joueur ;
-// 🎁 : offrir un paquet. Ma borne, mon habillage et mon profil en haut.
+// Village (ex-Voisinage, 02/01/2027) : une ferme par joueur, classées par score.
+// Toucher une ferme l'ouvre (farm_page.dart) : champ, borne jouable, boîte aux lettres,
+// fiche du joueur. 🎁 : offrir un paquet.
 // ═══════════════════════════════════════════════════════════════════════════
 
 /// Offre le paquet du jour à un joueur (avec confirmation). Vrai si offert.
@@ -64,17 +67,17 @@ class NeighborsScreen extends StatefulWidget {
   State<NeighborsScreen> createState() => NeighborsScreenState();
 }
 
-/// Voisinage en salle d'arcade : une borne par joueur (classement), podium pour les 3 premiers.
+/// Le village : la ferme de chaque joueur (sa borne, son panneau, ses plantes), classées par score.
 class NeighborsScreenState extends State<NeighborsScreen> {
   static NeighborsScreenState? current;
-  static String? pendingPid; // borne à montrer dès que la salle est chargée (liste « En ligne » du menu)
+  static String? pendingPid; // ferme à ouvrir dès que le village est chargé (liste « En ligne » du menu)
   List<Map<String, dynamic>>? rows;
-  Map<String, dynamic>? mine; // ma borne si je ne suis pas dans les 100 premiers
+  Map<String, dynamic>? mine; // moi si je ne suis pas dans les 100 premiers
   String query = '';
   bool searching = false;
+  String filter = ''; // '' / water / rob
   String? error;
   final scroll = ScrollController();
-  bool _jumped = false;
 
   @override
   void initState() {
@@ -93,34 +96,50 @@ class NeighborsScreenState extends State<NeighborsScreen> {
   Future<void> load() async {
     try {
       final q = query.trim();
-      final cab = CabBoard.load(); // jeu + record de chaque borne, en même temps
-      final r = q.isEmpty ? await RcServer.board() : await RcServer.find(q);
+      final side = Future.wait([CabBoard.load(), FarmBoard.load()]); // bornes et fermes, en même temps
+      final r = q.isEmpty ? await RcServer.board() : await _search(q);
       final me = r.where((p) => p['pid'] == Game.i.pid).firstOrNull;
       if (me != null) {
         Game.i.house = me['house'] as String? ?? Game.i.house;
-        mine = null;
+        if (q.isEmpty) mine = null;
       } else if (q.isEmpty) {
         mine = await RcServer.myFloor().catchError((_) => null);
         if (mine != null) Game.i.house = mine!['house'] as String? ?? Game.i.house;
       }
-      await cab;
-      if (mounted) {
-        setState(() {
-          rows = r;
-          error = null;
-        });
-        if (!_jumped && q.isEmpty) {
-          _jumped = true;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            final p = pendingPid;
-            pendingPid = null;
-            p != null ? goTo(p) : goMe(animate: false);
-          });
-        }
+      await side;
+      if (!mounted || q != query.trim()) return;
+      setState(() {
+        rows = r;
+        error = null;
+      });
+      final p = pendingPid;
+      if (p != null && q.isEmpty) {
+        pendingPid = null;
+        WidgetsBinding.instance.addPostFrameCallback((_) => goTo(p));
       }
     } catch (e) {
       if (mounted) setState(() => error = errText(e));
     }
+  }
+
+  /// Recherche par pseudo (serveur) ou par nom de ferme (classement déjà chargé)
+  Future<List<Map<String, dynamic>>> _search(String q) async {
+    final r = await RcServer.find(q);
+    final board = await RcServer.board();
+    final k = q.toLowerCase();
+    final rank = {for (var i = 0; i < board.length; i++) board[i]['pid']: i + 1};
+    final seen = {for (final p in r) p['pid']};
+    return [
+      for (final p in r) {...p, 'rank': p['rank'] ?? rank[p['pid']]},
+      for (final p in board)
+        if (!seen.contains(p['pid']) && FarmBoard.of(p['pid'] as String).nameFor(p['name'] as String? ?? '?').toLowerCase().contains(k)) {...p, 'rank': rank[p['pid']]},
+    ];
+  }
+
+  /// Fermes seulement (temps réel : quelqu'un a planté, arrosé, récolté…)
+  Future<void> loadFarms() async {
+    await FarmBoard.load();
+    if (mounted) setState(() {});
   }
 
   List<FloorData> get _floors {
@@ -130,81 +149,47 @@ class NeighborsScreenState extends State<NeighborsScreen> {
     return list;
   }
 
-  /// Fait défiler la salle jusqu'à ma borne
-  void goMe({bool animate = true}) => goTo(Game.i.pid, animate: animate);
+  /// Joueur du village (null s'il n'y est pas)
+  FloorData? floorOf(String pid) => _floors.where((f) => f.pid == pid).firstOrNull;
 
-  // géométrie de la salle (calculée au rendu) pour retrouver une borne
-  double _podiumH = 0, _rowH = 0;
-
-  /// Rangées de 3 après le podium : les 6 suivants par allée
-  static const _cols = 3, _rowsPerAisle = 2;
-
-  /// Fait défiler la salle jusqu'à la borne d'un joueur
-  void goTo(String pid, {bool animate = true}) {
-    final floors = _floors;
-    final i = floors.indexWhere((f) => f.pid == pid);
-    if (i < 0 || !scroll.hasClients || _rowH == 0) return;
-    final podium = _hasPodium(floors);
-    double y;
-    if (podium && i < 3) {
-      y = kSignH;
-    } else {
-      final row = (i - (podium ? 3 : 0)) ~/ _cols;
-      y = kSignH + _podiumH + row * _rowH + (row ~/ _rowsPerAisle + 1) * kAisleH;
-    }
-    y = (y - scroll.position.viewportDimension / 4).clamp(0.0, scroll.position.maxScrollExtent);
-    if (animate) {
-      scroll.animateTo(y, duration: const Duration(milliseconds: 700), curve: Curves.easeInOutCubic);
-    } else {
-      scroll.jumpTo(y);
-    }
+  /// Ouvre la ferme d'un joueur
+  void goTo(String pid) {
+    final f = floorOf(pid);
+    if (f != null) _open(f);
   }
+
+  Future<void> _open(FloorData f) async {
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => FarmPage(d: f)));
+    if (mounted) setState(() {});
+  }
+
+  void goMe() => _open(_floors.where((f) => f.me).firstOrNull ?? FarmPage.mine());
 
   Future<void> _editTheme() async {
     final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => const FloorThemePage()));
     if (ok == true && mounted) setState(() {});
   }
 
-  void _open(FloorData f) {
-    if (f.busy && !f.solo) {
-      // borne « IN GAME » : regarder sa partie ou voir son profil
-      showModalBottomSheet<void>(
-        context: context,
-        backgroundColor: const Color(0xFF12173F),
-        builder: (ctx) => SafeArea(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ListTile(
-              leading: const Text('👁', style: TextStyle(fontSize: 22)),
-              title: Text(t('Regarder sa partie en direct', 'Watch their live game'), style: const TextStyle(fontWeight: FontWeight.w900)),
-              onTap: () {
-                Navigator.pop(ctx);
-                watchPlayer(context, f.pid);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.person),
-              title: Text(t('Voir le profil de ${f.name}', 'See ${f.name}\'s profile')),
-              onTap: () {
-                Navigator.pop(ctx);
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => PlayerProfilePage(pid: f.pid)));
-              },
-            ),
-          ]),
-        ),
-      );
-      return;
-    }
-    // borne jouable : page de la borne (jouer, records, profil)
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CabinetPage(f: f)));
-  }
-
   @override
   Widget build(BuildContext context) {
+    farmFontReady();
     return ListenableBuilder(
       listenable: Listenable.merge([Game.i, Notifs.i]),
       builder: (context, _) {
         return Column(children: [
-          TabHeader(t('Voisinage', 'Neighbors'), icon: 'neighbors'),
+          TabHeader(t('Village', 'Village'), icon: 'neighbors', actions: [
+            if (Notifs.i.gifts > 0)
+              IconButton(
+                tooltip: t('Mes cadeaux', 'My gifts'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GiftsPage())),
+                icon: countBadge(Notifs.i.gifts, const Icon(Icons.card_giftcard, color: kGold)),
+              ),
+            IconButton(
+              tooltip: t('Chercher', 'Search'),
+              onPressed: () => setState(() => searching = true),
+              icon: const Icon(Icons.search),
+            ),
+          ]),
           // raccourcis sous le titre (le titre garde toute sa taille)
           Padding(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
@@ -212,7 +197,7 @@ class NeighborsScreenState extends State<NeighborsScreen> {
               _onlineButton(),
               const SizedBox(width: 6),
               for (final (icon, label, onTap) in <(IconData, String, VoidCallback)>[
-                (Icons.my_location, t('Ma borne', 'My cabinet'), () => goMe()),
+                (Icons.agriculture, t('Ma ferme', 'My farm'), () => goMe()),
                 (Icons.tune, t('Jeu & style', 'Game & style'), () => _editTheme()),
                 (Icons.person, t('Profil', 'Profile'), () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const MyProfilePage()))),
               ]) ...[
@@ -251,20 +236,30 @@ class NeighborsScreenState extends State<NeighborsScreen> {
               ),
             ),
           ),
-          // cadeau du jour
+          // filtres de la ferme + cadeaux du jour
           Padding(
-            padding: const EdgeInsets.fromLTRB(18, 0, 18, 6),
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 6),
             child: Row(children: [
-              Icon(Icons.card_giftcard, size: 18, color: Notifs.i.canGift ? kGold : Colors.white38),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  Notifs.i.canGift
-                      ? t('Encore ${Notifs.i.giftsLeft} paquet(s) à offrir aujourd\'hui : touche 🎁 sur une borne',
-                          '${Notifs.i.giftsLeft} pack(s) left to give today: tap 🎁 on a cabinet')
-                      : t('3 paquets offerts aujourd\'hui · reviens demain', '3 packs given today · come back tomorrow'),
-                  style: TextStyle(color: Notifs.i.canGift ? kGold : Colors.white38, fontSize: 12),
+              for (final (id, icon, label) in [('water', Icons.water_drop, t('À arroser', 'To water')), ('rob', Icons.back_hand, t('À voler', 'To steal'))]) ...[
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    backgroundColor: filter == id ? kGold : Colors.black.withOpacity(0.25),
+                    foregroundColor: filter == id ? const Color(0xFF2A1800) : null,
+                  ),
+                  onPressed: () => setState(() => filter = filter == id ? '' : id),
+                  icon: Icon(icon, size: 15),
+                  label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800)),
                 ),
+                const SizedBox(width: 6),
+              ],
+              const Spacer(),
+              Icon(Icons.card_giftcard, size: 16, color: Notifs.i.canGift ? kGold : Colors.white38),
+              const SizedBox(width: 4),
+              Text(
+                Notifs.i.canGift ? t('${Notifs.i.giftsLeft} à offrir', '${Notifs.i.giftsLeft} to give') : t('0 à offrir', '0 to give'),
+                style: TextStyle(color: Notifs.i.canGift ? kGold : Colors.white38, fontSize: 12, fontWeight: FontWeight.w800),
               ),
             ]),
           ),
@@ -285,7 +280,7 @@ class NeighborsScreenState extends State<NeighborsScreen> {
                       load();
                     },
                   ),
-                  hintText: t('Chercher un voisin', 'Search a neighbor'),
+                  hintText: t('Chercher une ferme ou un joueur', 'Search a farm or a player'),
                   isDense: true,
                   filled: true,
                   fillColor: const Color(0x33000000),
@@ -297,13 +292,13 @@ class NeighborsScreenState extends State<NeighborsScreen> {
                 },
               ),
             ),
-          Expanded(child: _room()),
+          Expanded(child: _village()),
         ]);
       },
     );
   }
 
-  /// « 🟢 3 en ligne » : la liste des joueurs connectés (défier, aller à leur borne)
+  /// « 🟢 3 en ligne » : la liste des joueurs connectés (défier, aller à leur ferme)
   Widget _onlineButton() {
     final on = _floors.where((f) => f.online && !f.me).toList();
     const teal = Color(0xFF5DCAA5);
@@ -315,7 +310,7 @@ class NeighborsScreenState extends State<NeighborsScreen> {
         backgroundColor: teal.withOpacity(0.14),
         foregroundColor: const Color(0xFF9FE0C4),
       ),
-      onPressed: () => _showOnline(on),
+      onPressed: () => _onlineSheet(context, on, goTo),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         Container(width: 8, height: 8, decoration: const BoxDecoration(shape: BoxShape.circle, color: teal, boxShadow: [BoxShadow(color: teal, blurRadius: 6)])),
         const SizedBox(width: 6),
@@ -324,131 +319,166 @@ class NeighborsScreenState extends State<NeighborsScreen> {
     );
   }
 
-  void _showOnline(List<FloorData> on) => _onlineSheet(context, on, goTo);
-
-  bool _hasPodium(List<FloorData> floors) => query.trim().isEmpty && floors.isNotEmpty;
-
-  Widget _room() {
+  Widget _village() {
     if (error != null) {
       return Center(child: TextButton(onPressed: load, child: Text('$error\n${t('Réessayer', 'Retry')}', textAlign: TextAlign.center)));
     }
     if (rows == null) return const Center(child: CircularProgressIndicator(color: kGold));
-    final floors = _floors;
-    final podium = _hasPodium(floors);
-    final top = podium ? floors.take(3).toList() : <FloorData>[];
-    final rest = podium ? floors.skip(3).toList() : floors;
-    final nRows = (rest.length + _cols - 1) ~/ _cols;
-    void open(FloorData f) => _open(f);
-    VoidCallback? gift(FloorData f) => f.me ? null : () => giftPack(context, f.pid, f.name).then((_) {
-          if (mounted) setState(() {});
-        });
-
+    final all = _floors;
+    final me = all.where((f) => f.me).firstOrNull;
+    final list = [
+      // ma ferme épinglée en premier, puis tout le classement (moi compris, à ma place)
+      if (me != null && filter.isEmpty && query.trim().isEmpty) (me, true),
+      for (final f in all)
+        if (filter.isEmpty || (!f.me && (filter == 'water' ? FarmBoard.of(f.pid).toWater : FarmBoard.of(f.pid).toRob) > 0)) (f, false),
+    ];
     return LayoutBuilder(builder: (context, box) {
-      const pad = 14.0, gap = 12.0;
-      final cw = (box.maxWidth > 480 ? 480.0 : box.maxWidth) - 2 * pad;
-      final cellW = (cw - gap * (_cols - 1)) / _cols;
-      _rowH = cellW / kCabRatio + kTagH + 16;
-      // podium : le n°1 au centre, plus grand
-      final bigW = cw * 0.36, sideW = cw * 0.28;
-      const steps = [54.0, 38.0, 26.0];
-      _podiumH = podium ? bigW / kCabRatio + kTagH + steps[0] + 22 : 0;
-
-      Widget podiumView() {
-        Widget slot(int k, double w) {
-          if (k >= top.length) return SizedBox(width: w);
-          final f = top[k];
-          return SizedBox(
-            width: w,
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              ArcadeCabinet(d: f, width: w * 0.92, onTap: () => open(f), onGift: gift(f)),
-              CabinetTag(d: f),
-              PodiumStep(place: k + 1, height: steps[k]),
-            ]),
-          );
-        }
-
-        return SizedBox(
-          height: _podiumH,
-          child: Stack(alignment: Alignment.bottomCenter, children: [
-            // projecteur sur le n°1
-            Positioned(
-              top: 0,
-              left: cw * 0.15,
-              right: cw * 0.15,
-              height: _podiumH * 0.75,
-              child: IgnorePointer(child: CustomPaint(painter: ArcadeSpotlight())),
-            ),
-            Row(crossAxisAlignment: CrossAxisAlignment.end, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              slot(1, sideW),
-              slot(0, bigW),
-              slot(2, sideW),
-            ]),
-          ]),
-        );
-      }
-
-      Widget rowView(int r) {
-        final cells = rest.skip(r * _cols).take(_cols).toList();
-        final first = (podium ? 4 : 1) + r * _cols;
-        return Column(mainAxisSize: MainAxisSize.min, children: [
-          if (r % _rowsPerAisle == 0)
-            ArcadeAisle(podium
-                ? t('RANGÉE ${r ~/ _rowsPerAisle + 1} · #$first À #${(first + _cols * _rowsPerAisle - 1).clamp(first, floors.length)}',
-                    'ROW ${r ~/ _rowsPerAisle + 1} · #$first TO #${(first + _cols * _rowsPerAisle - 1).clamp(first, floors.length)}')
-                : t('RANGÉE ${r ~/ _rowsPerAisle + 1}', 'ROW ${r ~/ _rowsPerAisle + 1}')),
-          SizedBox(
-            height: _rowH,
-            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              for (var k = 0; k < _cols; k++) ...[
-                if (k > 0) const SizedBox(width: gap),
-                SizedBox(
-                  width: cellW,
-                  child: k < cells.length
-                      ? Column(children: [
-                          const SizedBox(height: 8),
-                          ArcadeCabinet(d: cells[k], width: cellW, onTap: () => open(cells[k]), onGift: gift(cells[k])),
-                          CabinetTag(d: cells[k]),
-                        ])
-                      : null,
+      final cols = (box.maxWidth / 185).floor().clamp(2, 7);
+      const gap = 10.0;
+      final w = (box.maxWidth - 24 - gap * (cols - 1)) / cols;
+      return RefreshIndicator(
+        onRefresh: load,
+        child: list.isEmpty
+            ? ListView(children: [
+                Padding(
+                  padding: const EdgeInsets.all(28),
+                  child: Text(t('Aucune ferme ici pour le moment.', 'No farm here right now.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white60)),
                 ),
-              ],
-            ]),
-          ),
-        ]);
-      }
-
-      final counter = ArcadeCounter(
-        gifts: Notifs.i.gifts,
-        onGifts: () {
-          if (Notifs.i.gifts > 0) {
-            Navigator.of(context).push(MaterialPageRoute(builder: (_) => const GiftsPage()));
-          } else {
-            toast(t('Aucun cadeau pour le moment', 'No gifts right now'));
-          }
-        },
-        onSearch: () => setState(() => searching = true),
+              ])
+            : GridView.builder(
+                controller: scroll,
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: cols, crossAxisSpacing: gap, mainAxisSpacing: gap, mainAxisExtent: (w - 14) * kFarmH / kFarmW + 14 + 156),
+                itemCount: list.length,
+                itemBuilder: (_, i) => FarmTile(
+                  key: ValueKey('${list[i].$1.pid}${list[i].$2}'),
+                  d: list[i].$1,
+                  pinned: list[i].$2,
+                  onTap: () => _open(list[i].$1),
+                  onGift: list[i].$1.me
+                      ? null
+                      : () => giftPack(context, list[i].$1.pid, list[i].$1.name).then((_) {
+                            if (mounted) setState(() {});
+                          }),
+                ),
+              ),
       );
-
-      return Stack(children: [
-        RefreshIndicator(
-          onRefresh: load,
-          child: ListView.builder(
-            controller: scroll,
-            physics: const AlwaysScrollableScrollPhysics(),
-            itemCount: 3 + nRows,
-            itemBuilder: (_, i) {
-              Widget frame(Widget c) => Center(child: SizedBox(width: cw, child: c));
-              if (i == 0) return frame(ArcadeSign(ranked: podium));
-              if (i == 1) return podium ? frame(podiumView()) : const SizedBox.shrink();
-              if (i == 2 + nRows) return frame(counter);
-              return frame(rowView(i - 2));
-            },
-          ),
-        ),
-      ]);
     });
   }
 }
+
+/// Une ferme du village : miniature (de nuit si le joueur est parti), nom, rang, score, cartes, pièces, pixels
+class FarmTile extends StatelessWidget {
+  final FloorData d;
+  final bool pinned;
+  final VoidCallback onTap;
+  final VoidCallback? onGift;
+  const FarmTile({super.key, required this.d, required this.onTap, this.onGift, this.pinned = false});
+
+  @override
+  Widget build(BuildContext context) {
+    final f = FarmBoard.of(d.pid);
+    final r = d.rank;
+    const dim = Color(0xFFB3AEE6), ink = Color(0xFFF6F4FF), green = Color(0xFF9BE564);
+    final edge = !pinned && r != null && r <= 3
+        ? const [Color(0xFFFFD34D), Color(0xFFD6D9EA), Color(0xFFD98A5A)][r - 1]
+        : d.me
+            ? const Color(0xFF4CC274)
+            : const Color(0xFF35327A);
+    final gifted = kGiftedToday.contains(d.pid);
+    final status = d.busy
+        ? (d.solo ? t('en solo', 'playing solo') : t('en partie', 'in a game'))
+        : d.online
+            ? t('en ligne', 'online')
+            : lastSeenShort(d.seenAt);
+    Widget line(List<InlineSpan> s, [Color c = dim]) =>
+        Text.rich(TextSpan(children: s), maxLines: 1, overflow: TextOverflow.ellipsis, style: vt(18, color: c));
+    return Material(
+      color: d.me ? const Color(0xFF1C4A3C) : const Color(0xFF1E1C4A),
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
+          decoration: BoxDecoration(border: Border.all(color: edge, width: 4)),
+          padding: const EdgeInsets.all(3),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Stack(children: [
+              FarmThumb(f: f, d: d, unread: d.me ? Notifs.i.farmMail : 0),
+              if (onGift != null && (Notifs.i.canGift || gifted))
+                Positioned(
+                  right: 2,
+                  bottom: 2,
+                  child: Material(
+                    color: gifted ? const Color(0xAA35327A) : const Color(0xFFC2376F),
+                    child: InkWell(
+                      onTap: gifted ? null : onGift,
+                      child: SizedBox(
+                          width: 36, height: 32, child: Icon(gifted ? Icons.check : Icons.card_giftcard, size: 18, color: gifted ? Colors.white60 : Colors.white)),
+                    ),
+                  ),
+                ),
+            ]),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(5, 5, 3, 0),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(f.nameFor(d.name), maxLines: 1, overflow: TextOverflow.ellipsis, style: vt(21, color: kGold, bold: true)),
+                  line([TextSpan(text: '${r == null ? '' : 'n° $r · '}${d.me ? t('Toi', 'You') : d.name}')]),
+                  Row(children: [
+                    Container(width: 9, height: 9, margin: const EdgeInsets.only(right: 5), color: d.busy ? const Color(0xFFFFB347) : d.online ? green : const Color(0xFF5A577E)),
+                    Expanded(child: line([TextSpan(text: status)], d.online ? green : dim)),
+                  ]),
+                  line([TextSpan(text: '${fmt(d.score)} points')], ink),
+                  line([TextSpan(text: '${t('${fmt(d.cards)} cartes', '${fmt(d.cards)} cards')}, ${pctOf(d.cards)}')], ink),
+                  Row(children: [
+                    Container(width: 9, height: 9, color: const Color(0xFFFFD34D)),
+                    const SizedBox(width: 5),
+                    Flexible(child: line([TextSpan(text: fmt(d.coins))], ink)),
+                    const SizedBox(width: 12),
+                    Container(width: 9, height: 9, color: const Color(0xFF56E1E8)),
+                    const SizedBox(width: 5),
+                    Flexible(child: line([TextSpan(text: fmt(d.pixels))], ink)),
+                  ]),
+                  if (d.me)
+                    line([
+                      TextSpan(
+                          text: f.ripe > 0
+                              ? t('${f.ripe} à récolter', '${f.ripe} to harvest')
+                              : Notifs.i.farmMail > 0
+                                  ? t('${Notifs.i.farmMail} message(s)', '${Notifs.i.farmMail} message(s)')
+                                  : t('Ta ferme', 'Your farm'))
+                    ], green)
+                  else
+                    line([
+                      if (f.toWater > 0) TextSpan(text: t('${f.toWater} à arroser ', '${f.toWater} to water '), style: vt(18, color: green)),
+                      if (f.toRob > 0) TextSpan(text: t('${f.toRob} à voler', '${f.toRob} to steal'), style: vt(18, color: const Color(0xFFFF8FA3))),
+                    ]),
+                ]),
+              ),
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Choix du jeu pour défier un joueur en ligne (depuis sa ferme)
+Future<void> showChallenge(BuildContext context, FloorData f) => showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: kBg,
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: _OnlineRow(
+            f: f,
+            open: true,
+            onFloor: () => Navigator.pop(ctx),
+          ),
+        ),
+      ),
+    );
 
 /// Mon profil (réglages compris), ouvert depuis le Voisinage
 class MyProfilePage extends StatelessWidget {
@@ -464,17 +494,18 @@ class MyProfilePage extends StatelessWidget {
       );
 }
 
-/// Une ligne de la liste « En ligne » : défier (4 en ligne ou Console Wars) ou aller à sa borne
+/// Une ligne de la liste « En ligne » : défier (4 en ligne ou Console Wars) ou aller à sa ferme
 class _OnlineRow extends StatefulWidget {
   final FloorData f;
   final VoidCallback onFloor;
-  const _OnlineRow({required this.f, required this.onFloor});
+  final bool open; // choix du jeu déjà déplié
+  const _OnlineRow({required this.f, required this.onFloor, this.open = false});
   @override
   State<_OnlineRow> createState() => _OnlineRowState();
 }
 
 class _OnlineRowState extends State<_OnlineRow> {
-  bool pick = false;
+  late bool pick = widget.open;
 
   void _challenge(DuelKind kind) {
     final f = widget.f;
@@ -537,7 +568,7 @@ class _OnlineRowState extends State<_OnlineRow> {
           OutlinedButton(
             style: OutlinedButton.styleFrom(visualDensity: VisualDensity.compact),
             onPressed: widget.onFloor,
-            child: Text(t('Borne', 'Cabinet')),
+            child: Text(widget.open ? t('Fermer', 'Close') : t('Ferme', 'Farm')),
           ),
         ]),
         if (pick)
@@ -591,7 +622,7 @@ class OnlineNow {
   }
 }
 
-/// Liste « En ligne » ouverte depuis le panneau latéral ; « Borne » ouvre le Voisinage à sa borne
+/// Liste « En ligne » ouverte depuis le panneau latéral ; « Ferme » ouvre sa ferme au Village
 Future<void> showOnlinePlayers(BuildContext context) async {
   List<FloorData> on;
   try {

@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import 'cab_games.dart';
 import 'catalog.dart';
-import 'packs.dart';
 import 'game.dart';
 import 'main.dart';
 import 'notifs.dart';
@@ -14,7 +13,7 @@ import 'server.dart';
 import 'trophies.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
-// Voisinage « Pixel Arcade » : chaque joueur a sa borne d'arcade (habillage au
+// Bornes d'arcade (dans la ferme de chacun au Village, page de la borne) : chaque joueur a sa borne d'arcade (habillage au
 // choix, débloqué au nombre de cartes), rangées par classement : podium pour
 // les 3 premiers puis des rangées de 3 bornes. Écran allumé (PLAYING) si le
 // joueur est en ligne, OFFLINE sinon. Comptoir en bas : cadeaux, recherche.
@@ -571,183 +570,11 @@ class _ArcadeCabinetState extends State<ArcadeCabinet> with SingleTickerProvider
 /// Étiquette sous une borne : rang, score, collection, dernière connexion
 const kTagH = 62.0;
 
-class CabinetTag extends StatelessWidget {
-  final FloorData d;
-  const CabinetTag({super.key, required this.d});
-  @override
-  Widget build(BuildContext context) {
-    final r = d.rank;
-    final status = d.me ? t('toi', 'you') : d.online ? t('● en ligne', '● online') : lastSeenShort(d.seenAt);
-    return SizedBox(
-      height: kTagH,
-      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-        FittedBox(
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (r != null)
-              Text(r <= 3 ? const ['🥇', '🥈', '🥉'][r - 1] : '#$r ',
-                  style: r <= 3 ? const TextStyle(fontSize: 13) : pixelStyle(size: 9, color: kGold, shadow: false)),
-            Text(' ${d.score} pts', style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: Color(0xFFF3EAFF))),
-          ]),
-        ),
-        FittedBox(
-          child: Text('${pctOf(d.cards)} · ${t('${d.cards} cartes', '${d.cards} cards')}',
-              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF9FE0C4))),
-        ),
-        FittedBox(
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text('🪙 ${d.coins}   ', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFFFD166))),
-            const PixelIcon(size: 10),
-            Text(' ${d.pixels}', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFFFFD166))),
-          ]),
-        ),
-        if (status.isNotEmpty)
-          FittedBox(
-            child: Text(status,
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: d.online && !d.me ? const Color(0xFF7DFFB0) : Colors.white54)),
-          ),
-      ]),
-    );
-  }
-}
-
 // ─── Décor de la salle ────────────────────────────────────────────────────
 const kSignH = 78.0;
 
-/// Enseigne néon « PIXEL ARCADE »
-class ArcadeSign extends StatelessWidget {
-  final bool ranked;
-  const ArcadeSign({super.key, this.ranked = true});
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        height: kSignH,
-        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-          FittedBox(
-            child: Text('PIXEL ARCADE',
-                style: pixelStyle(size: 19, color: Colors.white, shadow: false).copyWith(shadows: const [
-                  Shadow(color: Colors.white, blurRadius: 4),
-                  Shadow(color: Color(0xFFFF3DF0), blurRadius: 12),
-                  Shadow(color: Color(0xFFFF3DF0), blurRadius: 26),
-                ])),
-          ),
-          const SizedBox(height: 8),
-          Text(ranked ? t('HIGH SCORES · 7 DERNIERS JOURS', 'HIGH SCORES · LAST 7 DAYS') : t('RÉSULTATS', 'RESULTS'),
-              style: pixelStyle(size: 7, color: const Color(0xFF28E0FF), shadow: false)
-                  .copyWith(shadows: const [Shadow(color: Color(0xFF28E0FF), blurRadius: 8)])),
-        ]),
-      );
-}
-
-/// Marche du podium sous une borne
-class PodiumStep extends StatelessWidget {
-  final int place;
-  final double height;
-  const PodiumStep({super.key, required this.place, required this.height});
-  @override
-  Widget build(BuildContext context) {
-    const c = [Color(0xFFFFD166), Color(0xFFC9D4E0), Color(0xFFD0884A)];
-    return Container(
-      height: height,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(6)),
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color.lerp(c[place - 1], Colors.white, 0.35)!, c[place - 1]]),
-      ),
-      child: Text('$place', style: pixelStyle(size: 14, color: Colors.black87, shadow: false)),
-    );
-  }
-}
-
-/// Faisceau de projecteur au-dessus du n°1 (cône flou qui s'efface vers le bas)
-class ArcadeSpotlight extends CustomPainter {
-  @override
-  void paint(Canvas c, Size s) {
-    c.clipRect(Offset.zero & s);
-    final beam = Path()
-      ..moveTo(s.width * 0.42, 0)
-      ..lineTo(s.width * 0.58, 0)
-      ..lineTo(s.width * 0.85, s.height)
-      ..lineTo(s.width * 0.15, s.height)
-      ..close();
-    c.drawPath(
-      beam,
-      Paint()
-        ..shader = const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x55FFD166), Color(0x00FFD166)])
-            .createShader(Offset.zero & s)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, s.width * 0.05),
-    );
-  }
-
-  @override
-  bool shouldRepaint(ArcadeSpotlight o) => false;
-}
-
 /// Allée entre deux rangées
 const kAisleH = 26.0;
-
-class ArcadeAisle extends StatelessWidget {
-  final String label;
-  const ArcadeAisle(this.label, {super.key});
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        height: kAisleH,
-        child: Row(children: [
-          const Expanded(child: Divider(color: Color(0xFF3A2A6A), thickness: 2)),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: Text(label, style: pixelStyle(size: 7, color: const Color(0xFF9B8FC0), shadow: false))),
-          const Expanded(child: Divider(color: Color(0xFF3A2A6A), thickness: 2)),
-        ]),
-      );
-}
-
-/// Comptoir de la salle : cadeaux reçus, recherche d'un joueur
-class ArcadeCounter extends StatelessWidget {
-  final int gifts;
-  final VoidCallback onGifts, onSearch;
-  const ArcadeCounter({super.key, required this.gifts, required this.onGifts, required this.onSearch});
-  @override
-  Widget build(BuildContext context) {
-    Widget btn(String label, List<Color> c, Color fg, VoidCallback onTap, {int badge = 0}) => Expanded(
-          child: GestureDetector(
-            onTap: onTap,
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: Colors.black, width: 2),
-                gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: c),
-              ),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(label, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: fg)),
-                if (badge > 0)
-                  Container(
-                    margin: const EdgeInsets.only(left: 5),
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
-                    decoration: BoxDecoration(color: const Color(0xFFE33333), borderRadius: BorderRadius.circular(10)),
-                    child: Text('$badge', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
-                  ),
-              ]),
-            ),
-          ),
-        );
-    return Container(
-      margin: const EdgeInsets.fromLTRB(0, 24, 0, 30),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF6A4A2A), width: 3),
-        gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF3A2412), Color(0xFF24160A)]),
-      ),
-      child: Column(children: [
-        Text(t('★ COMPTOIR ★', '★ COUNTER ★'), style: pixelStyle(size: 10, color: kGold, shadow: false)),
-        const SizedBox(height: 10),
-        Row(children: [
-          btn(t('🎁 Cadeaux', '🎁 Gifts'), const [Color(0xFFFFE39A), Color(0xFFE0A93A)], const Color(0xFF3A2412), onGifts, badge: gifts),
-          const SizedBox(width: 8),
-          btn(t('🔍 Chercher', '🔍 Search'), const [Color(0xFFBDE9FF), Color(0xFF4AA8D8)], const Color(0xFF06243A), onSearch),
-        ]),
-      ]),
-    );
-  }
-}
 
 // ─── Choix de l'habillage de ma borne ─────────────────────────────────────
 class FloorThemePage extends StatefulWidget {

@@ -252,6 +252,8 @@ class PushWatch {
           'freeAt': r['free'] == true ? _i(r['free_at']) : old['freeAt'], // paquet gratuit vu dans l'appli : pas de rappel
           'lotDay': r['lot_free'] == true ? _today() : old['lotDay'],
           'sunDay': r['sunday'] == true ? _today() : old['sunDay'], // vu dans l'appli : pas de rappel
+          'farmMail': _i(r['farm_mail']),
+          'farmRipe': _i(r['farm_ripe']) > 0, // vu dans l'appli : pas de rappel
         }),
       );
     } catch (_) {}
@@ -305,6 +307,13 @@ class PushWatch {
       if (_i(r['mention']) > _i(old['mention'])) {
         msgs.add((4, t('💬 Messages', '💬 Messages'), t('Quelqu\'un t\'a mentionné dans les messages', 'Someone mentioned you in the messages')));
       }
+      // ferme : message reçu, récoltes prêtes (de 9 h à 22 h, une fois tant qu'on n'a pas rouvert l'appli)
+      if (_i(r['farm_mail']) > _i(old['farmMail'])) {
+        msgs.add((10, t('✉️ Boîte aux lettres', '✉️ Mailbox'), t('Un voisin t\'a laissé un message à la ferme', 'A neighbor left a message at your farm')));
+      }
+      if (_i(r['farm_ripe']) > 0 && old['farmRipe'] != true && DateTime.now().hour >= 9 && DateTime.now().hour < 22) {
+        msgs.add((11, t('🌱 Ta ferme', '🌱 Your farm'), t('Des récoltes sont prêtes : passe avant les voleurs !', 'Crops are ready: get there before the thieves!')));
+      }
       // cadeau du dimanche (une fois, à partir de 9 h)
       if (r['sunday'] == true && old['sunDay'] != today && DateTime.now().hour >= 9) {
         msgs.add((9, t('🎁 C\'est dimanche !', '🎁 It\'s Sunday!'),
@@ -333,6 +342,8 @@ class PushWatch {
         'freeAt': msgs.any((m) => m.$1 == 6) || (first && r['free'] == true) ? _i(r['free_at']) : old['freeAt'],
         'lotDay': msgs.any((m) => m.$1 == 5) || (first && r['lot_free'] == true) ? today : old['lotDay'],
         'sunDay': msgs.any((m) => m.$1 == 9) || (first && r['sunday'] == true) ? today : old['sunDay'],
+        'farmMail': _i(r['farm_mail']),
+        'farmRipe': _i(r['farm_ripe']) > 0 && (first || old['farmRipe'] == true || msgs.any((m) => m.$1 == 11)),
       }),
     );
 

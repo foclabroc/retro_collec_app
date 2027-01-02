@@ -34,6 +34,8 @@ class Notifs extends ChangeNotifier {
   int reacts = 0; // réactions à mes nouvelles pas encore vues
   bool lotFree = false; // samedi : lot de 5 paquets gratuit
   bool sunday = false; // dimanche : 4 boosters offerts à récupérer
+  int farmMail = 0; // messages non lus dans la boîte aux lettres
+  int farmRipe = 0; // parcelles à récolter
   int gifts = 0; // paquets cadeaux reçus à ouvrir
   int cardStock = 0; // cartes de récompense à ranger dans la collection
   String giftFrom = '';
@@ -126,6 +128,8 @@ class Notifs extends ChangeNotifier {
       reacts = (r['reacts'] as num? ?? 0).toInt();
       lotFree = r['lot_free'] == true;
       sunday = r['sunday'] == true;
+      farmMail = (r['farm_mail'] as num? ?? 0).toInt();
+      farmRipe = (r['farm_ripe'] as num? ?? 0).toInt();
       Carts.i.apply(r['bonus']); // cartouches bonus
       _lastTrades = t0;
       trades = t0;
@@ -146,7 +150,7 @@ class Notifs extends ChangeNotifier {
   }
 
   /// Nombre total de notifications (pastille du bouton menu)
-  int get total => trades + sales.length + chat + gifts + cardStock + (wheel ? 1 : 0) + (mention ? 1 : 0) + (sunday ? 1 : 0);
+  int get total => farmMail + trades + sales.length + chat + gifts + cardStock + (wheel ? 1 : 0) + (mention ? 1 : 0) + (sunday ? 1 : 0);
 
   /// Les ventes ont été vues (ouverture du Marché)
   Future<void> salesSeen() async {

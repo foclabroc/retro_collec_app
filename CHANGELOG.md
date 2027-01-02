@@ -1,5 +1,17 @@
 # Pixel Trade — Changelog
 
+## v1.0.72
+
+_Version 1.0.72+73. Pas de cadeau de version. Avant l'appli : `sql/2027-01-02_village_fermes.sql`._
+
+- 🌱 Le Village remplace le Voisinage : une ferme 16 bits par joueur, dans l'ordre du classement (herbe verte = en ligne, nuit = parti)
+- 6 graines : pièces, fragments, pixels, paquet mixte, cartouche bonus ; 6 à 12 parcelles ; arrosage ; récolte dorée
+- 🥷 Aider (+5 pièces) ou voler (20 %) ses voisins ; épouvantail ; journal des visites
+- 🕹️ La borne de chacun est dans sa ferme, jouable comme avant
+- Nom de ferme personnalisable ; ✉️ boîte aux lettres pour les messages perso (signaler, bloquer)
+- Notifications Android : récoltes prêtes, courrier reçu
+- Tout est calculé par le serveur (heure, gains, limites), deux nouvelles alertes dans l'outil admin
+
 ## v1.0.71
 
 _Version 1.0.71+72. Pas de cadeau de version. Avant l'appli : `sql/2027-01-02_fabriquer_platine.sql`._

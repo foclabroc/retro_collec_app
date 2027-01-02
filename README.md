@@ -58,7 +58,7 @@ Chaque carte a une **rareté** (commune, peu commune, rare, épique, légendaire
 
 **Entre joueurs**
 - 📈 **Bourse** : marché groupé par carte (prix le plus bas, tri), ventes, échanges jusqu'à 5 cartes contre 5, historique. Chaque fiche de carte propose Acheter / Vendre / Échanger.
-- 🏠 **Voisinage** : une parcelle et une **maison** par joueur (12 au choix, certaines débloquées par la collection), classement, profils et albums des voisins.
+- 🌱 **Village** : une **ferme** 16 bits par joueur (plantes à cultiver, borne jouable, nom au choix, boîte aux lettres), aide et vols entre voisins, classement, profils et albums
 - 🎀 **Cadeaux** : offre jusqu'à 3 paquets par jour ; les paquets reçus s'ouvrent depuis « Cadeaux reçus » avec la liste des donateurs.
 - 💬 **Messages** : chat entre joueurs, mentions @pseudo, filtre et signalement.
 - 🏆 **Profils publics** : vitrine de tes plus belles cartes, statistiques, collection visible.
@@ -114,7 +114,7 @@ Appli Flutter (ce dépôt)  ◄────────────────�
 | `library.dart`, `album.dart` | Collection par console, album, fiche d'une carte |
 | `packs.dart` | Boutique, confirmation d'achat, ouverture des boosters |
 | `bourse.dart`, `market.dart`, `trades.dart` | Bourse : marché, ventes, échanges, historique |
-| `neighbors.dart`, `house.dart`, `profile.dart` | Voisinage, maisons, profils et réglages |
+| `neighbors.dart`, `farm.dart`, `farm_page.dart`, `profile.dart` | Village, fermes, profils et réglages |
 | `chat.dart`, `notifs.dart`, `push.dart` | Messages, pastilles, notifications Android |
 | `filters.dart`, `retro_theme.dart`, `whats_new.dart` | Filtres et tri, thèmes, écran Nouveautés |
 | `update_check.dart` | Vérification et installation des mises à jour |

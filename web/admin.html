@@ -561,12 +561,14 @@ PAGES.dash = async el => {
   adm('rc_admin_chat', 'chat').then(c => { const n = c.filter(m => m.reports > 0 && !m.hidden).length; $('#nb_chat').hidden = !n; $('#nb_chat').textContent = n; }).catch(() => {});
 };
 function alertRow(a) {
-  const ic = { gain: '💰', ip: '🌐', gifts: '🔁', cheap: '🏷️', login: '🔒' }[a.kind];
+  const ic = { gain: '💰', ip: '🌐', gifts: '🔁', cheap: '🏷️', login: '🔒', farmmail: '✉️', farmfeed: '🌱' }[a.kind];
   let t = '', btn = '';
   if (a.kind === 'gain') { t = `<b>Gros gain en 24 h</b> · ${esc(a.name)}<div class="small mute">+${fr(a.n)} pièces (hors ventes Bourse ; seuil 15 000)</div>`; btn = `<button class="btn s" data-player="${a.pid}">Voir</button>`; }
   if (a.kind === 'ip') t = `<b>${a.n} comptes créés depuis la même IP</b> (7 j)<div class="small mute">${a.names.map(esc).join(', ')}</div>`;
   if (a.kind === 'gifts') { t = `<b>Cadeaux en boucle</b> · ${esc(a.from)} → ${esc(a.to)}<div class="small mute">${a.n} cadeaux en 48 h</div>`; btn = `<button class="btn s" data-player="${a.from_pid}">Voir</button>`; }
   if (a.kind === 'cheap') { t = `<b>Vente bradée</b> · ${cardName(a.card)} (${FIN[a.f]})<div class="small mute">${esc(a.seller)} → ${esc(a.buyer)} : ${fr(a.price)} au lieu de ~${fr(a.avg)}</div>`; btn = `<button class="btn s" data-player="${a.seller_pid}">Voir</button>`; }
+  if (a.kind === 'farmmail') { t = `<b>Courrier signalé</b> · ${esc(a.from)} → ${esc(a.to)}<div class="small mute">« ${esc(a.msg)} »</div>`; btn = `<button class="btn s" data-player="${a.pid}">Voir</button>`; }
+  if (a.kind === 'farmfeed') { t = `<b>Ferme : compte nourricier ?</b> · ${esc(a.from)} → ${esc(a.to)}<div class="small mute">${a.n} aides et vols en 7 jours, tous chez le même joueur</div>`; btn = `<button class="btn s" data-player="${a.pid}">Voir</button>`; }
   if (a.kind === 'login') { t = `<b>${a.n} erreurs de connexion</b> (24 h)<div class="small mute">pseudo « ${esc(a.name)} »</div>`; if (a.pid) btn = `<button class="btn s" data-player="${a.pid}">Voir</button>`; }
   return `<div class="alert ${a.level}"><div class="ic">${ic}</div><div class="b" style="flex:1">${t}</div>${btn}<button class="btn s" data-aok="${esc(a.key)}" title="Ne plus afficher cette alerte">✔ Normal</button></div>`;
 }
