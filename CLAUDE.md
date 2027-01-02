@@ -117,7 +117,7 @@ Web : https://foclabroc.github.io/retro_collec_app/
 
 ## À faire
 
-   **1.0.72 poussée le 2/1/2027 (web + APK, SQL lancé)** (version, `_kNews`, CHANGELOG, Guide, README ; pas de cadeau) : le Village (fermes) remplace le Voisinage (voir « Village / fermes »). Maquette : artifact « Village Pixel Trade ». À surveiller : l'équilibre des gains (6 parcelles de Joyflor ≈ 720 à 1 000 pièces par jour ; réglable sans version, voir `rc_config` `farm`).
+   **1.0.72 poussée le 2/1/2027 (web + APK, SQL lancé)** (version, `_kNews`, CHANGELOG, Guide, README ; pas de cadeau) : le Village (fermes) remplace le Voisinage (voir « Village / fermes »). Maquette : artifact « Village Pixel Trade ». À surveiller : l'équilibre des gains (6 parcelles de Joyflor ≈ 720 à 1 000 pièces par jour ; réglable sans version, voir `rc_config` `farm`). Correctif serveur du 2/1 (`sql/2027-01-02_village_correctif.sql`, lancé) : `rc__farm_view` renvoyait `crops` en simples noms (alias `c` = colonne `c`) → erreur affichée après chaque action. Leçon : tester l'appli avec une **vraie réponse du serveur**, pas une réponse inventée.
    **1.0.71 poussée le 2/1/2027 (web + APK, SQL lancé)** (version, `_kNews`, CHANGELOG, Guide ; pas de cadeau) : fabriquer une Platine avec des fragments (voir « Série Platine »).
    **1.0.70 poussée le 31/12 (web + APK, SQL lancé)** (version, `_kNews`, CHANGELOG, Guide ; pas de cadeau) : cartouche refusée pendant un événement du même type.
    **1.0.69 poussée le 30/12 (web + APK, SQL lancés)** (version, `_kNews`, CHANGELOG, Guide ; pas de cadeau) : tournois de Pile de jaquettes et deux tournois tous les soirs (voir « Tournois du soir automatiques »). L'APK contient aussi la 1.0.68.
