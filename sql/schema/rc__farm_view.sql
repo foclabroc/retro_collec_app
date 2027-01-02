@@ -6,7 +6,7 @@ create or replace function public.rc__farm_view(p_device text, p_owner text)
 as $function$
   select public.rc__farm_json(p_owner) || jsonb_build_object(
     'pid', (select pid from public.rc_players where device = p_owner),
-    'crops', (select jsonb_agg(to_jsonb(c) order by c.o) from public.rc__farm_crops() c),
+    'crops', (select jsonb_agg(to_jsonb(z) order by z.o) from public.rc__farm_crops() z),
     'price', public.rc__farm_price(coalesce((select own from public.rc_farm where device = p_owner), 6)),
     'helps', 5 - (select count(*)::int from public.rc_farm_acts where device = p_device and day = public.rc__today() and kind = 'help'),
     'steals', 3 - (select count(*)::int from public.rc_farm_acts where device = p_device and day = public.rc__today() and kind <> 'help'),
