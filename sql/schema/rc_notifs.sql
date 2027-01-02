@@ -30,6 +30,8 @@ AS $function$
     'free_in', public.rc__free_in(p_device),
     'free_at', (select coalesce(extract(epoch from last_free_at)::bigint, 0) from public.rc_players where device = p_device),
     'lot_free', (select public.rc__lot_day() and lot_free is distinct from public.rc__today() from public.rc_players where device = p_device),
+    'farm_mail', (select count(*)::int from public.rc_farm_mail m where m.receiver = p_device and m.read_at is null and not m.gone),
+    'farm_ripe', (select count(*)::int from public.rc_farm_plots x where x.device = p_device and x.ready_at <= now()),
     'lot_price', public.rc__lot_price(), 'bonus', public.rc__bonus_json(p_device),
     'sunday', (select public.rc__sunday() and sunday_got is distinct from public.rc__today() from public.rc_players where device = p_device),
     'chat', (select count(*)::int from public.rc_chat c, public.rc_players me

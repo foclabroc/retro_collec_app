@@ -30,5 +30,16 @@ as $$
                               'pid', (select pid from rc_players where name_key = l.name))
       from (select name, count(*) n from rc_ip_log where kind = 'login_fail' and at > now() - interval '24 hours'
              group by name having count(*) >= (select login from t)) l
+    union all
+    select jsonb_build_object('key', 'farmmail:' || m.id, 'kind', 'farmmail', 'level', 'md', 'pid', s.pid, 'from', s.name, 'to', d.name, 'msg', m.msg)
+      from rc_farm_mail m join rc_players s on s.device = m.sender join rc_players d on d.device = m.receiver
+     where m.reported and m.at > now() - interval '14 days'
+    union all
+    -- tous les vols et aides d'un compte chez un seul joueur : compte nourricier ?
+    select jsonb_build_object('key', 'farmfeed:' || a.pid || ':' || b.pid || ':' || to_char(now(), 'IYYY-IW'), 'kind', 'farmfeed', 'level', 'lo',
+                              'pid', a.pid, 'from', a.name, 'to', b.name, 'n', g.n)
+      from (select device, min(owner) owner, count(*) n from rc_farm_acts
+             where at > now() - interval '7 days' group by device having count(distinct owner) = 1 and count(*) >= 10) g
+      join rc_players a on a.device = g.device join rc_players b on b.device = g.owner
   ) x where not exists (select 1 from rc_admin_alert_ok k where k.key = x.a->>'key');
 $$;
